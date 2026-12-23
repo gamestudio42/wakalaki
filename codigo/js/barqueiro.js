@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { PUXA } from './barco.js';
 import { clamp, smooth } from './rio.js';
+import { AMB } from './povo.js';
 
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), UP = V(0, 1, 0), REMO = 1.6, VARA = 3.7;
 const a_ = V(), b_ = V(), c_ = V(), X = V(), Z = V(), M = new T.Matrix4();
@@ -14,7 +15,8 @@ export class Barqueiro {
     this.barco = barco; this.o = o; this.W = W; this.joelho = joelho; const cil = (r0, r1) => new T.CylinderGeometry(r1, r0, 1, 6).translate(0, .5, 0), PELE = '#8a5a3a', CALCA = '#33506b', CAMISA = cor;
     this.tronco = new T.Group(); barco.add(this.tronco); const t = this.tronco; t.rotation.order = 'YXZ';
     add(new T.BoxGeometry(.36, .2, .28), CALCA, 0, .02, 0, t); add(new T.BoxGeometry(.42, .48, .25), CAMISA, 0, .34, 0, t); add(new T.CylinderGeometry(.06, .07, .12, 6), PELE, 0, .62, 0, t);
-    add(new T.IcosahedronGeometry(.15, 1), PELE, 0, .76, .02, t); add(new T.CylinderGeometry(.33, .35, .035, 9), '#e8c977', 0, .85, .02, t); add(new T.CylinderGeometry(.13, .17, .15, 8), '#e8c977', 0, .93, .02, t);
+    const c = this.cabeca = new T.Group(); c.position.set(0, .64, .02); c.rotation.order = 'YXZ'; t.add(c); add(new T.IcosahedronGeometry(.15, 1), PELE, 0, .12, 0, c); add(new T.CylinderGeometry(.33, .35, .035, 9), '#e8c977', 0, .21, 0, c); add(new T.CylinderGeometry(.13, .17, .15, 8), '#e8c977', 0, .29, 0, c);
+    this.casco = casco; this.t = Math.random() * 9; this.gesto = ''; this.tg = 2 + Math.random() * 5; this.dg = 0; this.olho = this.rosto = this.queixo = this.rola = this.susto = 0;
     this.bracos = [1, -1].map(l => ({ l, cima: add(cil(.075, .06), CAMISA, 0, 0, 0), baixo: add(cil(.05, .04), PELE, 0, 0, 0), mao: add(new T.IcosahedronGeometry(.065, 0), PELE, 0, 0, 0), m: V(l * .2, .5, -1.6) }));
     this.pernas = [1, -1].map(l => ({ l, cima: add(cil(.09, .075), CALCA, 0, 0, 0), baixo: add(cil(.07, .05), CALCA, 0, 0, 0), pe: add(new T.BoxGeometry(.1, .06, .22), PELE, l * .15, .13, -1.5) }));
     // remo: pá larga e punho em T; a origem é a ponta da pá
@@ -33,6 +35,16 @@ export class Barqueiro {
     b_.subVectors(b, a); const D = Math.max(.05, b_.length()); b_.divideScalar(D); const e = Math.max(1, D / (L1 + L2 - .005)); L1 *= e; L2 *= e;
     const x = (D * D + L1 * L1 - L2 * L2) / (2 * D), h = Math.sqrt(Math.max(0, L1 * L1 - x * x)); c_.copy(polo).addScaledVector(b_, -polo.dot(b_)).normalize();
     const j = V().copy(a).addScaledVector(b_, x).addScaledVector(c_, h); this.osso(cima, a, j); this.osso(baixo, j, b);
+  }
+
+  tranco(v) { this.susto = Math.max(this.susto, clamp(v * .4, .3, 1.2)); }
+  // o que faz enquanto as mãos estão livres: olha a margem, acena para quem passa, ajeita o chapéu, estica as costas
+  descansa(dt, b, ativo) {
+    this.t += dt; this.dg += dt; this.susto = Math.max(0, this.susto - dt * 1.3); const eu = AMB.barco.g === this.casco; if (ativo) { this.gesto = ''; this.tg = 1.5; }
+    if ((this.tg -= dt) < 0) { if (this.gesto) { this.gesto = ''; this.olho = 0; this.tg = 1.5 + Math.random() * 5; } else {
+      let p = null, m = 40; for (const q of eu ? [...AMB.cais, ...AMB.outros] : [[AMB.barco.x, AMB.barco.z]]) { const d = Math.hypot(q[0] - b.x, q[1] - b.z); if (d > 3 && d < m) { m = d; p = q; } } const s = Math.random(); this.gesto = p && s < .55 ? 'acena' : eu && AMB.bicho && s < .8 ? 'olha' : s < .75 ? 'olha' : s < .9 ? 'chapeu' : 'estica'; this.dg = 0; this.tg = this.gesto === 'acena' ? 1.8 + Math.random() : this.gesto === 'olha' ? 2 + Math.random() * 2 : 1.6;
+      const q = this.gesto === 'acena' ? p : this.gesto === 'olha' && eu ? AMB.bicho : null, a = q ? Math.atan2(q[0] - b.x, q[1] - b.z) - b.yaw : (Math.random() - .5) * 2.4; this.olho = this.gesto === 'acena' || this.gesto === 'olha' ? clamp(Math.atan2(Math.sin(a), Math.cos(a)), -1.25, 1.25) : 0; } }
+    const k = 1 - Math.exp(-dt * 6); this.rosto += ((ativo ? 0 : this.olho || (b.leme || 0) * .55 + Math.sin(this.t * .27) * .25) - this.rosto) * k; this.queixo += ((this.gesto === 'estica' ? -.3 : this.gesto === 'chapeu' ? .14 : 0) - this.queixo) * k; this.rola += (clamp(-(b.rolo || 0) * .8 + (b.r || 0) * .1, -.25, .25) - this.rola) * k; this.cabeca.rotation.set(this.queixo - this.tronco.rotation.x * .5, this.rosto * .75, 0);
   }
 
   atualizar(dt, b, rio) {
@@ -62,13 +74,19 @@ export class Barqueiro {
 
     const esforco = dentro ? Math.sin(Math.PI * k) : 0, reto = vara ? .1 + .22 * esforco : q ? .34 - .34 * f : .1;
     this.inc += ((ativo ? reto : .04) - this.inc) * s(10); this.torce += ((ativo ? l * (vara ? .25 : .3 - .55 * f) * -1 : -.12) - this.torce) * s(9);
-    const t = this.tronco; t.position.copy(quadril); t.rotation.set(this.inc, this.torce, 0); t.updateMatrix();
+    this.descansa(dt, b, ativo); const solta = 1 - this.usa, resp = Math.sin(this.t * 1.7); quadril.y += resp * .005;
+    const t = this.tronco; t.position.copy(quadril); t.rotation.set(this.inc + (this.susto * .25 + (this.gesto === 'estica' ? -.18 : 0) + resp * .012) * solta, this.torce + this.rosto * .35 * solta, this.rola + Math.sin(this.t * .5) * .02 * solta); t.updateMatrix();
     for (const B of this.bracos) {
-      const mesmo = B.l === l, ombro = V(B.l * .22, .5, 0).applyMatrix4(t.matrix), livre = B.l > 0 ? V(.17, quadril.y + .17, quadril.z + .36) : this.joelho ? V(-.17, quadril.y + .17, quadril.z + .36) : V(-.04, .74, -2.62); // mão esquerda no joelho, direita na rabeta
+      const mesmo = B.l === l, ombro = V(B.l * .22, .5, 0).applyMatrix4(t.matrix), livre = B.l > 0 ? V(.17, quadril.y + .17, quadril.z + .36) : this.punho(b, quadril); // mão esquerda no joelho, direita na cana do motor
+      if (B.l > 0 && this.usa < .3) { const g = this.gesto; if (this.susto > .2) livre.set(this.W * .8, quadril.y + .05, quadril.z + .2); else if (g) { const G = { acena: [.42 + .16 * Math.sin(this.t * 9), 1.02, .1], chapeu: [.17, .8, .14], estica: [.32, .9, -.05] }[g]; if (G) livre.set(...G).applyMatrix4(t.matrix); } } this.ma ||= {}; const ma = this.ma[B.l] ||= livre.clone(); ma.lerp(livre, B.l > 0 ? s(9) : 1); livre.copy(ma);
       const alt = vara ? clamp(Dm + (mesmo ? -.22 : .22), .3, this.comp - .05) : mesmo ? .78 : REMO, pega = V().copy(g.p).addScaledVector(g.d, alt), m = livre.lerp(pega, this.usa); B.m.copy(m); B.mao.position.copy(m);
       this.membro(B.cima, B.baixo, ombro, m, .31, .31, a_.set(B.l * .8, -1, -.35).clone());
     }
     for (const P of this.pernas) { const pe = V(P.l * .15, .15, -1.52 - .2 * this.pe); P.pe.position.set(pe.x, .13, pe.z + .05); this.membro(P.cima, P.baixo, V(P.l * .1, quadril.y, quadril.z), pe, .42, .42, V(P.l * .25, .5, 1)); }
+  }
+  punho(b, quadril) { // a cana gira com o motor, e a mão vai junto; com o motor suspenso ela solta e descansa no joelho
+    const m = this.casco.userData.motor, j = V(-.17, quadril.y + .17, quadril.z + .36); if (this.joelho || !m) return j; const alto = smooth(.15, .5, b.sobe || 0); m.updateMatrix(); if (!this.cana) { const g = m.clone(false); g.rotation.set(0, 0, 0); g.updateMatrix(); this.cana = V(-.04, .74, -2.62).add(this.barco.position).applyMatrix4(g.matrix.invert()); }
+    return V().copy(this.cana).applyMatrix4(m.matrix).sub(this.barco.position).lerp(j, alto);
   }
   furo(sai, nivel) { // ponto do mundo em que a ferramenta cruza a superfície
     a_.copy(this.dir).transformDirection(this.barco.matrixWorld); this.barco.localToWorld(sai.copy(this.ponta)); return sai.addScaledVector(a_, clamp((nivel - sai.y) / Math.max(.2, a_.y), 0, 3));

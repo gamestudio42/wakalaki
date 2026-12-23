@@ -1,6 +1,6 @@
 {
   "name": "wakalaki",
-  "version": "0.1.6-alpha",
+  "version": "0.1.8-alpha",
   "private": true,
   "type": "module",
   "scripts": { "montar": "node montar.mjs", "site": "node montar.mjs --site" },

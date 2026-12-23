@@ -8,6 +8,26 @@ Como o número anda:
 - **beta**: todo o conteúdo dentro, só polimento;
 - **1.0**: o lançamento.
 
+## Alfa 0.1.8 (23 de dezembro de 2026)
+
+A sua partida continua valendo.
+
+- **Água mais limpa.** No rio aberto, a correnteza agora só traz o que cai da mata, e em menor quantidade.
+  Garrafa, tábua e tambor ficaram só na frente das vilas, uma coisa ou outra.
+- **Limpeza da beira.** De vez em quando, uma vila chama para limpar a frente dela. Passe devagar rente ao
+  que está boiando, a tripulação recolhe, e você encosta para entregar. A água fica limpa por uns dias.
+- **Carga perdida.** Às vezes, uma encomenda que caiu de outro barco passa boiando, com uma bandeirola
+  vermelha. Recolha e leve de volta ao dono, que paga pelo favor.
+
+## Alfa 0.1.7 (23 de dezembro de 2026)
+
+Saiu junto com a 0.1.8.
+
+- **Gente que se mexe.** Todo mundo no rio ganhou vida. A bordo, a tripulação anda no convés, olha os
+  bichos, acena para a margem e se segura quando o barco bate. Nas vilas, tem gente varrendo, capinando,
+  serrando, carregando saca e conversando. Quando a chuva chega, uns correm para o telhado, outros põem uma
+  lona na cabeça, e a meninada continua pulando. À noite, a turma senta e cochila.
+
 ## Alfa 0.1.6 (23 de dezembro de 2026)
 
 Reúne as versões 0.1.1 a 0.1.6, que não saíram em separado. A sua partida continua valendo.

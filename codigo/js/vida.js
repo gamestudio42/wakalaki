@@ -28,7 +28,7 @@ export function criarVida(J) { // J: sim, rio, casas, aviso, embarcar, vis, ler,
     const K = FROTA[V ? V.s.barco : J.barco()]; if (modo !== 'vida') { bordo.g.removeFromParent(); J.afundar(0); return; }
     const p = V.peso(), af = clamp(p / (1000 * K.L * K.W * 2.9), 0, K.calado * .55), k = 1 + p / K.m;
     sim.T = { ...K, m: K.m * k, I: K.I * k, calado: K.calado + af, q: K.q * (1 + .5 * af / K.calado) }; J.afundar(af); fator();
-    J.grupo().add(bordo.g); bordo.mostrar(V.s.barco, V.s.carga, V.s.fretes.reduce((n, f) => n + f.q, 0), V.aBordo(), V.B.cap, [...(V.s.melhor?.[V.s.barco] || []), ...(V.s.gente.some(p => p.visita === 'expedicao') ? ['caixote'] : [])]);
+    J.grupo().add(bordo.g); bordo.mostrar(V.s.barco, V.s.carga, V.s.fretes.reduce((n, f) => n + f.q, 0), V.aBordo(), V.B.cap, [...(V.s.melhor?.[V.s.barco] || []), ...(V.s.gente.some(p => p.visita === 'expedicao') ? ['caixote'] : [])], V.s.gente.flatMap(p => Array(p.n).fill(p.visita || p.saude || '')));
   }
 
   // motor cansado empurra menos e engasga; casco furado pesa. Nunca para de vez
@@ -200,7 +200,8 @@ export function criarVida(J) { // J: sim, rio, casas, aviso, embarcar, vis, ler,
   // ---------- mutirões ----------
   const resta = h => h > 23 ? `${h / 24 | 0} dia${h > 47 ? 's' : ''}` : `${Math.max(1, Math.ceil(h))} h`;
   function mutirao(l) {
-    const m = V.mut.l.find(m => m.l === l), v = V.vila(l), T = m && MUTIROES[m.id]; let t = ''; if (v.mostra?.ate > V.s.t) t = `<p class="oi">${MUTIROES[v.mostra.id].fim}. Foi com a sua ajuda.</p>`; if (!m) return t;
+    const m = V.mut.l.find(m => m.l === l), v = V.vila(l), T = m && MUTIROES[m.id]; let t = ''; if (v.mostra?.ate > V.s.t) t = `<p class="oi">${MUTIROES[v.mostra.id].fim}. Foi com a sua ajuda.</p>`; if (!m) return t; const lx = m.rec.lixo || 0;
+    if (T.limpa) return `${t}<h3>Mutirão: ${T.n.toLowerCase()}</h3><p>${T.d} ${lx < m.pede.lixo ? 'Solte as cordas e passe devagar rente a cada coisa: a tripulação recolhe. Depois, encoste aqui de novo.' : ''}</p><ul><li><div><b>Recolhido da água</b><small>${lx} de ${m.pede.lixo}</small><meter min="0" max="${m.pede.lixo}" value="${lx}"></meter></div></li></ul><p>Prazo: ${resta(m.ate - V.s.t)} do rio. A vila junta ${reais(m.premio)} para o seu barco, e a água fica limpa por uns dias.</p>`;
     return `${t}<h3>${T.epoca ? 'Pedido da época' : 'Mutirão'}: ${T.n.toLowerCase()}</h3><p>${T.d} Venda aqui o que falta.</p><ul>${Object.keys(m.pede).map(k => `<li><div><b>${CARGAS[k].n}</b><small>${(m.rec[k] || 0) >= m.pede[k] ? 'já chegou tudo' : `chegaram ${m.rec[k] || 0} de ${m.pede[k]}`}</small><meter min="0" max="${m.pede[k]}" value="${m.rec[k] || 0}"></meter></div></li>`).join('')}</ul><p>Prazo: ${resta(m.ate - V.s.t)} do rio. Além do preço de cada saca, a vila junta ${reais(m.premio)} para o seu barco.</p>`;
   }
   function contrato(l) {
@@ -209,7 +210,7 @@ export function criarVida(J) { // J: sim, rio, casas, aviso, embarcar, vis, ler,
     return `<h3>Contrato: ${n.toLowerCase()}</h3><ul><li><div><b>Entrega ${c.i + 1} de ${c.n}</b><small>${c.tem >= c.q ? `Feita. A próxima começa em ${resta(c.de + ENTREGA * (c.i + 1) - V.s.t)}` : `chegaram ${c.tem} de ${c.q}, prazo: ${resta(c.de + ENTREGA * (c.i + 1) - V.s.t)}`}</small><meter min="0" max="${c.q}" value="${c.tem}"></meter></div></li></ul><p>${preco}. ${c.faltas ? 'Já houve uma falta: outra encerra o contrato.' : `Prêmio no fim: ${reais(c.premio)}.`} Vende em ${de}. Os seus pilotos também podem entregar.</p>`;
   }
   const verContratos = () => V.contratos.l.length ? `<h2>Contratos</h2>${V.contratos.l.map(c => `<p><b>${VILAS[c.l].n}</b>, entrega ${c.i + 1} de ${c.n}: ${c.tem >= c.q ? 'feita' : `faltam ${c.q - c.tem} de ${CARGAS[c.k].n.toLowerCase()}`}. ${c.tem >= c.q ? 'Próxima começa em' : 'Prazo:'} ${resta(c.de + ENTREGA * (c.i + 1) - V.s.t)}</p>`).join('')}` : '';
-  const verMutiroes = () => verContratos() + (V.mut.l.length ? `<h2>Mutirões</h2>${V.mut.l.map(m => `<p><b>${VILAS[m.l].n}</b>, ${MUTIROES[m.id].n.toLowerCase()}: ${Object.keys(m.pede).filter(k => (m.rec[k] || 0) < m.pede[k]).map(k => `${m.pede[k] - (m.rec[k] || 0)} de ${CARGAS[k].n.toLowerCase()}`).join(' e ')}. Prazo: ${resta(m.ate - V.s.t)}</p>`).join('')}` : '');
+  const verMutiroes = () => verContratos() + (V.mut.l.length ? `<h2>Mutirões</h2>${V.mut.l.map(m => `<p><b>${VILAS[m.l].n}</b>, ${MUTIROES[m.id].n.toLowerCase()}: ${m.pego ? (n => n > 0 ? `falta recolher ${n} na água, na frente da vila` : 'encoste para entregar')(m.pede.lixo - (m.rec.lixo || 0)) : Object.keys(m.pede).filter(k => (m.rec[k] || 0) < m.pede[k]).map(k => `${m.pede[k] - (m.rec[k] || 0)} de ${CARGAS[k].n.toLowerCase()}`).join(' e ')}. Prazo: ${resta(m.ate - V.s.t)}</p>`).join('')}` : '');
 
   // ---------- equipe e rotas ----------
   const curto = l => VILAS[l].curto;

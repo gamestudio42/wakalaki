@@ -24,8 +24,8 @@
   <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
 </p>
 
-> **Alpha 0.1.6.** Fishing, an on-board radio, anchors, visitors and a game you can install. The
-> campaign, which has no end, and the free ride are both open, on 4 km of river with seven places. Prices and balance are still being tested, and
+> **Alpha 0.1.8.** People who move and work, a cleaner river, riverside clean-ups and lost cargo to
+> return. The campaign, which has no end, and the free ride are both open, on 4 km of river with seven places. Prices and balance are still being tested, and
 > things may change or break.
 
 ## Manual
@@ -74,7 +74,8 @@ The river almanac: seasons, festivals, market day and the moon.
   level rises and falls with the season, and the same trip is never quite the same.
 - **Boats with a temper.** Seven of them, from a 4.7 m paddle canoe to a 34 m push barge.
 - **Villages that grow.** What you deliver becomes a school, a health post, new houses. After
-  that come the mutirões, community work days that never run out.
+  that come the mutirões, community work days that never run out, such as clearing the litter
+  floating in front of a village.
 - **No two years alike.** Weak, common or strong floods and droughts, seasonal requests, and a
   look back at the year that passed.
 - **Your word counts.** Standing contracts with villages that trust you, and passengers who must
@@ -83,7 +84,7 @@ The river almanac: seasons, festivals, market day and the moon.
   searchlight, and save the routes you like for the compass to follow.
 - **Fish, look and listen.** Fish with a partner or alone, take tourists and scientists to see the
   animals, fill the animal notebook, and tune the on-board radio.
-- **Everything moves.** Herons, macaws, dolphins, caimans, children, smoke and lanterns. No
+- **Everything moves.** People sweep, saw, carry sacks and run from the rain; herons, macaws, dolphins, caimans, children, smoke and lanterns. No
   animal is hunted and none attacks you; fishing follows the closed season.
 - **No game over.** You make mistakes and carry on.
 

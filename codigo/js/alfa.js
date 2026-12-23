@@ -1,7 +1,11 @@
 // Versão do jogo, novidades para quem joga e o relatório de problema. Nada sai daqui sozinho: a pessoa lê, e só ela envia.
-export const VERSAO = '0.1.6-alpha', NOME = 'Versão alpha 0.1.6';
+export const VERSAO = '0.1.8-alpha', NOME = 'Versão alpha 0.1.8';
 const PROBLEMAS = 'https://github.com/gamestudio42/wakalaki/issues/new', ZAP = 'https://wa.me/5516999630750'; // o contato só aparece no botão, nunca escrito na tela
 export const NOVIDADES = [
+  ['Água mais limpa', 'No rio aberto, a correnteza agora só traz o que cai da mata, e em menor quantidade. Garrafa, tábua e tambor ficaram só na frente das vilas, uma coisa ou outra.'],
+  ['Limpeza da beira', 'De vez em quando, uma vila chama para limpar a frente dela. Passe devagar rente ao que está boiando, a tripulação recolhe, e você encosta para entregar. A água fica limpa por uns dias.'],
+  ['Carga perdida', 'Às vezes, uma encomenda que caiu de outro barco passa boiando, com uma bandeirola vermelha. Recolha e leve de volta ao dono, que paga pelo favor.'],
+  ['Gente que se mexe', 'Todo mundo no rio ganhou vida. A bordo, a tripulação anda no convés, olha os bichos, acena para a margem e se segura quando o barco bate. Nas vilas, tem gente varrendo, capinando, serrando, carregando saca e conversando. Quando a chuva chega, uns correm para o telhado, outros põem uma lona na cabeça, e a meninada continua pulando. À noite, a turma senta e cochila.'],
   ['Margens, praias e bancos de areia', 'O barco pesado agora deita na margem pelo lado, inclina e raspa. No barco de linha, no recreio e na balsa, segure Q ou E perto do raso, ou os botões de vara: a tripulação empurra o fundo. Com ré junto, sai mais depressa.'],
   ['Motor suspenso', 'Na rabeta e na voadeira, Z levanta o motor para passar no raso. Abaixado e desligado, ele ainda governa um pouco, mas pega no fundo. Suspenso, o barco só vai no remo, na vara e na correnteza.'],
   ['Leme sem motor', 'Batelão, barco de linha, recreio e balsa têm leme de verdade: com o motor parado, ele vira o barco enquanto houver água passando.'],
@@ -12,7 +16,7 @@ export const NOVIDADES = [
   ['A trilha escuta o rio', 'A música abre quando o barco desliza, fica calma na deriva comprida e se cala quando é hora de ouvir. Entrou uma música nova, À toa.'],
   ['Pescaria', 'Na montaria ou na canoa de rabeta, aperte P. Em dupla, você rema e segura a canoa enquanto o parceiro joga a tarrafa da proa. Sozinho, pare o barco e lance a linha de mão ou o caniço. O peixe é para comer ou dar para a vila, e o defeso vale.'],
   ['Botões de toque de volta', 'No celular, os botões de remo e motor estavam sumindo da tela. Voltaram.'],
-  ['Um rio mais vivo', 'Cocos, melancias, tambores e caixotes descem a correnteza e saem do caminho do casco. As árvores balançam e soltam frutas, que os peixes vêm comer. Na seca, o barranco pode desabar e levantar onda. A meninada pula do flutuante e empina pipa.'],
+  ['Um rio mais vivo', 'Galhos com folha, palmas e cocos descem a correnteza e saem do caminho do casco. As árvores balançam e soltam frutas, que os peixes vêm comer. Na seca, o barranco pode desabar e levantar onda. A meninada pula do flutuante e empina pipa.'],
   ['Fumaça nova', 'A fumaça do motor e dos fogões agora é feita de pedaços facetados, que giram, crescem e se partem. A cor continua mostrando como está o motor.'],
   ['Visitantes no rio', 'Leve turistas para ver os bichos, devagar, e cientistas a lugares afastados, onde é preciso parar o barco e esperar. Quem já é conhecido no porto e em Barra Grande recebe os convites.'],
   ['Caderno de bichos', 'No calendário, um caderno guarda cada bicho que você viu de perto. São quinze.'],

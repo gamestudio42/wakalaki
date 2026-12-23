@@ -47,6 +47,8 @@ export const MUTIROES = {
   cozinha: { n: 'Cozinha da feira', onde: ['porto'], pede: { farinha: 22, banana: 14 }, arte: 'mesa', d: 'Almoço para quem desce o rio para vender.', fim: 'A cozinha da feira está servindo' },
   peixada: { n: 'Peixada da rua', onde: ['porto'], pede: { peixe: 14, farinha: 10 }, arte: 'mesa', d: 'Panela grande, mesa comprida e a rua inteira convidada.', fim: 'A rua inteira almoçou junta' },
   festa: { n: 'Comida para a festa', onde: ['porto', 'sitio', 'lago', 'boa'], festa: 1, pede: { porto: { farinha: 18, banana: 12, peixe: 8 }, sitio: { rancho: 8, banana: 8 }, lago: { rancho: 10, gelo: 6, farinha: 6 }, boa: { rancho: 12, mandioca: 8 } }, arte: 'mesa', d: 'A festa está chegando e a cozinha ainda está vazia.', fim: 'A mesa da festa está farta' },
+  // no rio, com o barco: recolher o que boia na frente da vila e entregar no flutuante
+  limpeza: { n: 'Limpeza da beira', onde: ['porto', ...FORA], limpa: 1, pede: { lixo: 8 }, premio: 60, arte: 'mesa', d: 'Garrafa, tábua e tambor velho se juntaram na água, bem na frente da vila.', fim: 'A frente da vila está limpa' },
   // pedidos da época: qualquer vila que já conhece você pode chamar
   seca: { n: 'Rancho da seca', onde: ['sitio', 'lago', 'roca'], epoca: 'seca', pede: { rancho: 14, gasolina: 4 }, arte: 'mesa', d: 'O rio secou, a água ficou longe e quase nenhum barco chega.', fim: 'Ninguém fica sem rancho nesta seca' },
   passarela: { n: 'Passarelas da cheia', onde: FORA, epoca: 'cheia', pede: { material: 12, rancho: 5 }, arte: 'madeira', d: 'A maromba: caminho de tábua por cima da água, de casa em casa.', fim: 'Dá para andar na vila de pé seco' },

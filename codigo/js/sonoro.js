@@ -9,7 +9,7 @@ const cruzeiro = K => K.E ? (Math.sqrt(K.l * K.l + 4 * K.q * K.E) - K.l) / (2 * 
 
 export class Sonoro {
   // J: { op, guardar, som, vida, sim, noite, casas, bichos, barco, id, ligar, aviso, calmo }
-  constructor(J) { Object.assign(this, { J, momento: new Momento(), baile: new Baile(), festa: false, t: 0, rad: null, folga: 25, antes: '', vistos: new Map(), quadro: 0, dono: null, passa: new Map() }); const o = J.op; o.radio = !!o.radio; if (!ESTACOES[o.estacao]) o.estacao = 'tecno'; }
+  constructor(J) { Object.assign(this, { J, momento: new Momento(), baile: new Baile(), festa: false, t: 0, rad: null, folga: 25, antes: '', vistos: new Map(), quadro: 0, passa: new Map() }); const o = J.op; o.radio = !!o.radio; if (!ESTACOES[o.estacao]) o.estacao = 'tecno'; }
   get tem() { return COM_RADIO.includes(this.J.id()); }
   get salao() { return COM_FESTA.includes(this.J.id()); }
   get toca() { return this.tem && this.J.op.radio; }
@@ -24,7 +24,7 @@ export class Sonoro {
     const { J } = this; if (this.festa) { this.acabar(); J.aviso('Acabou a festa'); return; } const nao = this.naoDa(); if (nao) { J.aviso(nao, 3); return; }
     J.ligar(); J.op.radio = true; J.guardar(); this.festa = true; J.aviso('Festa a bordo!', 2.5);
   }
-  acabar() { this.festa = false; this.baile.tirar(); if (this.dono) for (const c of this.dono) c.rotation.z = 0; this.dono = null; this.J.noite.festa = null; this.J.bichos.som = 0; }
+  acabar() { this.festa = false; this.baile.tirar(); this.J.noite.festa = null; this.J.bichos.som = 0; }
   // chamado por quadro. vila: a mais perto, com a distância; ano: festa do calendário acontecendo aqui
   passo(dt, { vila, ano, chuva, corrente, hora }) {
     const { J, momento } = this, { vida, sim, noite } = J, som = J.som(), b = sim.b, id = J.id(), l = []; this.t += dt; const vel = Math.hypot(b.vx, b.vz);
@@ -53,9 +53,7 @@ export class Sonoro {
   dancar(dt, vila, noite, id, som) {
     const { J } = this, g = J.barco(); if (!this.festa) { if (this.baile.g) this.acabar(); return; } if (this.baile.id !== id || this.baile.g?.parent !== g) this.baile.montar(id, J.sim.T, g);
     const m = som?.radio?.batida?.('bordo'), alvo = m ? m.t : (this.bt || 0) + dt * 1.7; this.bt = m && Math.abs(alvo - this.bt) < 1 ? this.bt + dt * m.bpm / 60 + (alvo - this.bt - dt * m.bpm / 60) * .2 : alvo; const n = J.vida.modo === 'vida' ? Math.max(1, Math.floor(J.vida.V.dancam / 2)) : 9;
-    noite.festa = this.baile.atualizar(dt, this.bt, noite.n, n, g, J.calmo); const s = Math.sin(this.bt * Math.PI / 2); // quem está sentado balança junto
-    this.dono = g.children.find(c => c.name === 'povo')?.children || []; this.dono.forEach((c, i) => { if (c.position.y) c.rotation.z = (i % 2 ? 1 : -1) * s * .09; });
-    if (vila && vila.d < 58) J.casas.vilas[vila.id]?.fila?.forEach((q, i) => { q.position.y = .48 + Math.abs(Math.sin(this.bt * Math.PI + i)) * .06; }); // no flutuante, também
+    noite.festa = this.baile.atualizar(dt, this.bt, noite.n, n, g, J.calmo); // quem está sentado e quem está no flutuante bate palma no compasso: js/povo.js lê festa e bt
   }
 }
 export { ESTACOES };

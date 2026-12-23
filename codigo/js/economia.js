@@ -93,6 +93,7 @@ const FALAS = {
   boa: ['Vou dar aula na escola, segunda já começa.', 'Tem festa na comunidade, não posso perder.', 'Nasceu minha neta, vou conhecer.', 'Vou torrar farinha com a família.'],
 };
 const VOLUMES = ['Remédio do posto', 'Rede de pesca', 'Cartas e documentos', 'Peça de motor', 'Caderno da escola', 'Bolo de aniversário', 'Rádio consertado'];
+const PERDIDAS = { porto: 'Caixa de verdura da feira', sitio: 'Ferramentas do Seu Raimundo', lago: 'Rede de pesca da Dona Nazinha', boa: 'Peneiras da casa de farinha', sumauma: 'Potes da cooperativa', barra: 'Peças do telheiro de barcos', roca: 'Enxadas da Dona Benedita' };
 const GRUPOS = ['Time de futebol', 'Família grande', 'Turma da escola', 'Grupo da igreja', 'Pessoal da feira'];
 const FRETES = ['Telhas e cimento', 'Sacas de um comerciante', 'Madeira serrada', 'Compra da escola'];
 
@@ -249,15 +250,28 @@ export class Vida {
     const s = this.s, M = this.mut; for (const m of M.l.filter(m => m.ate <= s.t)) { M.l.splice(M.l.indexOf(m), 1); M.foi = [...M.foi, m.id + m.l].slice(-8); (this.recados ||= []).push({ fim: m }); }
     if (M.l.length > 1 || s.t < M.prox) return; const fase = this.fase || relogio(s.t).fase, F = proximaFesta(this.tt), op = [];
     for (const id in MUTIROES) { const T = MUTIROES[id]; if (T.epoca && T.epoca !== fase) continue; for (const l of T.onde) {
-      if (M.l.some(m => m.l === l) || M.foi.slice(-4).includes(id + l) || (T.epoca ? s.conf[l] < 3 : this.proxima(l) || this.vila(l).faz)) continue; let horas = 96; if (T.festa) { if (F?.lugar !== l || F.dias < 2 || F.dias > 4) continue; horas = (diaDe(this.tt) + F.dias) * DIA + 11 - this.tt; }
-      const cap = Math.max(0, ...s.meus.filter(b => BARCOS[b].tanque && this.passa(l, b, horas)).map(b => BARCOS[b].cap)); if (cap) op.push({ id, l, horas, cap, peso: (T.epoca || T.festa ? 2 : 1) / T.onde.length * (M.foi.at(-1)?.startsWith(id) ? .2 : 1) }); } }
-    M.prox = s.t + (op.length ? 18 + this.R() * 18 : 2); if (!op.length) return; let r = this.R() * op.reduce((n, o) => n + o.peso, 0); const o = op.find(o => (r -= o.peso) <= 0) || op[0], T = MUTIROES[o.id], base = T.pede[o.l] || T.pede, f = o.cap < 20 ? .5 : o.cap < 100 ? 1 : o.cap < 200 ? 1.5 : 2.2, pede = {}; let v = 0; for (const k in base) { pede[k] = Math.ceil(base[k] * f); v += pede[k] * CARGAS[k].v[o.l]; }
-    const m = { id: o.id, l: o.l, pede, rec: {}, ate: s.t + o.horas, premio: Math.round(v * .2 / 5) * 5 }; M.l.push(m); (this.recados ||= []).push({ novo: m });
+      if (M.l.some(m => m.l === l) || M.foi.slice(-4).includes(id + l) || (T.epoca || T.limpa ? s.conf[l] < 3 : this.proxima(l) || this.vila(l).faz)) continue; let horas = 96; if (T.festa) { if (F?.lugar !== l || F.dias < 2 || F.dias > 4) continue; horas = (diaDe(this.tt) + F.dias) * DIA + 11 - this.tt; }
+      const cap = Math.max(0, ...s.meus.filter(b => (BARCOS[b].tanque || T.limpa) && this.passa(l, b, horas)).map(b => BARCOS[b].cap)); if (T.limpa && this.estaLimpa(l)) continue; if (cap) op.push({ id, l, horas, cap, peso: (T.epoca || T.festa ? 2 : 1) / T.onde.length * (M.foi.at(-1)?.startsWith(id) ? .2 : 1) }); } }
+    M.prox = s.t + (op.length ? 18 + this.R() * 18 : 2); if (!op.length) return; let r = this.R() * op.reduce((n, o) => n + o.peso, 0); const o = op.find(o => (r -= o.peso) <= 0) || op[0], T = MUTIROES[o.id], base = T.pede[o.l] || T.pede, f = o.cap < 20 ? .5 : o.cap < 100 ? 1 : o.cap < 200 ? 1.5 : 2.2, pede = {}; let v = 0; if (T.limpa) pede.lixo = T.pede.lixo; else for (const k in base) { pede[k] = Math.ceil(base[k] * f); v += pede[k] * CARGAS[k].v[o.l]; }
+    const m = { id: o.id, l: o.l, pede, rec: {}, ate: s.t + o.horas, premio: T.premio || Math.round(v * .2 / 5) * 5 }; if (T.limpa) m.pego = []; M.l.push(m); (this.recados ||= []).push({ novo: m });
   }
   ajudar(l, k, q) { // o que se vende na vila já conta
-    const s = this.s, M = this.mut, m = M.l.find(m => m.l === l && m.ate > s.t); if (!m?.pede[k]) return; m.rec[k] = Math.min(m.pede[k], (m.rec[k] || 0) + q); if (Object.keys(m.pede).some(x => (m.rec[x] || 0) < m.pede[x])) return;
-    M.l.splice(M.l.indexOf(m), 1); M.foi = [...M.foi, m.id + l].slice(-8); M.prox = Math.max(M.prox, s.t + 8); s.din += m.premio; s.ganho += m.premio; const v = this.vila(l); v.mut = (v.mut || 0) + 1; v.mostra = { id: m.id, ate: s.t + 3 * DIA }; this.confiar(l, 2); this.contar('mutiroes', 1, l); (this.recados ||= []).push({ feito: m });
+    const s = this.s, M = this.mut, m = M.l.find(m => m.l === l && m.ate > s.t); if (!m?.pede[k]) return; m.rec[k] = Math.min(m.pede[k], (m.rec[k] || 0) + q); if (Object.keys(m.pede).some(x => (m.rec[x] || 0) < m.pede[x])) return; this.cumprir(m);
   }
+  cumprir(m) {
+    const s = this.s, M = this.mut, l = m.l; M.l.splice(M.l.indexOf(m), 1); M.foi = [...M.foi, m.id + l].slice(-8); M.prox = Math.max(M.prox, s.t + 8); s.din += m.premio; s.ganho += m.premio; const v = this.vila(l); v.mut = (v.mut || 0) + 1; v.mostra = { id: m.id, ate: s.t + 3 * DIA }; this.confiar(l, 2); this.contar('mutiroes', 1, l); (this.recados ||= []).push({ feito: m });
+  }
+  // ---------- limpeza da beira e carga perdida ----------
+  limpeza(l) { return this.mut.l.find(m => m.l === l && m.pego && m.ate > this.s.t); }
+  estaLimpa(l) { return (this.s.vilas[l]?.limpa ?? 0) > this.s.t; }
+  recolher(l, i) { const m = this.limpeza(l); if (!m) return 0; if (!m.pego.includes(i)) m.pego.push(i); return m.rec.lixo = Math.min(m.pede.lixo, m.pego.length); }
+  entregarLixo(l) { const m = this.limpeza(l); if (!m || (m.rec.lixo || 0) < m.pede.lixo) return; this.vila(l).limpa = this.s.t + 6 * DIA; this.cumprir(m); } // seis dias sem nada boiando ali
+  cargaPerdida() { // de vez em quando, uma encomenda que caiu de outro barco; devolver ao dono paga como encomenda
+    const s = this.s; s.perd ??= s.t + 3; if (s.t < s.perd) return null; const l = Object.keys(PERDIDAS).filter(x => x !== s.ultimo && this.passa(x) && (this.B.v >= 6 || dist(s.ultimo === 'base' ? 'porto' : s.ultimo, x) < 1.2)); if (!l.length) { s.perd = s.t + 3; return null; }
+    const para = this.sorteia(l), d = dist(s.ultimo === 'base' ? 'porto' : s.ultimo, para); return { nome: PERDIDAS[para], de: 'rio', para, achado: 1, paga: Math.round(10 + 12 * d) };
+  }
+  acharCarga(o) { const s = this.s; if (s.volumes.length >= 4) return 'Já leva quatro encomendas: entregue uma antes'; s.volumes.push(o); s.perd = s.t + 10 + this.R() * 14; return ''; }
+  perdeuCarga() { this.s.perd = this.s.t + 5; }
   precisa(k, menos) { return this.mut.l.find(m => m.l !== menos && (m.rec[k] || 0) < (m.pede[k] || 0)); }
   // ---------- contratos fixos: a vila que confia propõe entregas iguais, uma a cada dois dias, por preço combinado ----------
   get contratos() { return this.s.contratos ||= { l: [], prop: {} }; }
@@ -314,10 +328,10 @@ export class Vida {
   desistir(tipo, i) { const s = this.s, o = s[tipo][i]; if (!o || o.de !== s.onde) return; s[tipo].splice(i, 1); delete o.ate; if (o.some) o.some = s.t + ESPERA; (s.praca[s.onde][o.saude ? 'saude' : tipo] ||= []).push(o); }
   // encostar: quem chegou desce e paga
   chegar(l) {
-    const s = this.s, rec = []; if (l === 'porto' && s.volumes.some(o => o.frio <= 0)) { s.volumes = s.volumes.filter(o => !(o.frio <= 0)); rec.push({ t: 'Caixa de vacinas', v: 0, obs: 'voltou quente; a secretaria prepara outra' }); } s.onde = s.ultimo = l; this.gelar(l); if (l === 'base') return rec; for (const t of ['volumes', 'gente']) { for (const p of s[t].filter(p => p.saude && p.para === l)) { const [v, obs] = this.entregarSaude(p, l); this.contar(p.n ? 'gente' : 'saude', p.n || 1, l); if (p.n) this.contar('saude', 1); rec.push({ t: p.nome, v, obs }); } s[t] = s[t].filter(p => !(p.saude && p.para === l)); }
+    const s = this.s, rec = []; if (l === 'porto' && s.volumes.some(o => o.frio <= 0)) { s.volumes = s.volumes.filter(o => !(o.frio <= 0)); rec.push({ t: 'Caixa de vacinas', v: 0, obs: 'voltou quente; a secretaria prepara outra' }); } s.onde = s.ultimo = l; this.gelar(l); if (l === 'base') return rec; this.entregarLixo(l); for (const t of ['volumes', 'gente']) { for (const p of s[t].filter(p => p.saude && p.para === l)) { const [v, obs] = this.entregarSaude(p, l); this.contar(p.n ? 'gente' : 'saude', p.n || 1, l); if (p.n) this.contar('saude', 1); rec.push({ t: p.nome, v, obs }); } s[t] = s[t].filter(p => !(p.saude && p.para === l)); }
     this.acertarVisitas(l, rec); const ficam = s.gente.filter(p => p.visita); s.gente = s.gente.filter(p => !p.visita);
     for (const p of s.gente.filter(p => p.para === l)) { const v = Math.round(p.paga * (.5 + .5 * p.humor) * (this.tem1('conforto') ? 1.1 : 1) * (p.festa >= 1 ? 1.1 : 1) * naHora(p, s.t)); rec.push({ t: p.n > 1 ? `${p.nome} (${p.n})` : p.nome, v, obs: p.hora ? { 1.4: `chegou na hora para ${HORA[p.hora.m]}: 40% a mais`, 1: 'chegou um pouco atrasado', .6: `perdeu ${HORA[p.hora.m]}` }[naHora(p, s.t)] : p.festa >= 1 && p.humor > .6 ? 'veio dançando: 10% a mais' : p.humor > .95 ? 'viagem tranquila' : p.humor > .6 ? 'balançou um pouco' : 'chegou assustado' }); this.contar('gente', p.n, l); this.confiar(l, (p.humor > .6 ? .5 : -.5) + (p.hora ? { 1.4: .5, 1: 0, .6: -.5 }[naHora(p, s.t)] : 0)); this.confiar(p.de, .2); }
-    for (const p of s.volumes.filter(p => p.para === l)) { const ok = s.t <= p.ate; rec.push({ t: p.nome, v: Math.round(p.paga * (ok ? 1 : .5)), obs: ok ? 'no prazo' : 'chegou atrasado' }); this.contar('encomendas', 1, l); this.confiar(l, ok ? 1 : -.5); }
+    for (const p of s.volumes.filter(p => p.para === l)) { const ok = p.achado || s.t <= p.ate; rec.push({ t: p.nome, v: Math.round(p.paga * (ok ? 1 : .5)), obs: p.achado ? 'você achou no rio; o dono nem acreditou' : ok ? 'no prazo' : 'chegou atrasado' }); this.contar('encomendas', 1, l); this.confiar(l, ok ? 1 : -.5); }
     for (const p of s.fretes.filter(p => p.para === l)) { rec.push({ t: p.nome, v: p.paga, obs: `${p.q} sacas` }); this.contar('sacas', p.q, l); this.confiar(l, 1); }
     for (const k of ['gente', 'volumes', 'fretes']) s[k] = s[k].filter(p => p.para !== l); const v = rec.reduce((n, r) => n + r.v, 0); s.din += v; s.ganho += v; if (rec.length) s.viagens++; s.gente.push(...ficam);
     if (this.fumo > .2) { this.confiar(l, -.4); rec.push({ t: 'Motor soltando fumaça preta', v: 0, obs: 'o povo reclamou, conserte o motor' }); }

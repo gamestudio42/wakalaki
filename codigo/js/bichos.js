@@ -85,7 +85,7 @@ export class Bichos {
   }
   // o que está à vista agora, e a quantos metros
   avistar(b) {
-    const l = [], d = (x, z) => Math.hypot(x - b.x, z - b.z), por = (k, p, y = 0) => { if (p.x < 1e5) l.push([k, Math.hypot(d(p.x, p.z), y)]); }, h = this.hora ?? 10, noite = h > 18.6 || h < 5.4;
+    const l = [], d = (x, z) => Math.hypot(x - b.x, z - b.z), por = (k, p, y = 0) => { if (p.x < 1e5) l.push([k, Math.hypot(d(p.x, p.z), y), p.x, p.z]); }, h = this.hora ?? 10, noite = h > 18.6 || h < 5.4;
     if (!noite) { for (const p of this.garcas) if (p.e === 'pousada') por('garca', p); for (const p of this.trac) if (p.e === 'sol') por('tracaja', p); for (const p of this.cap) if (p.e === 'pasta') por('capivara', p); if (this.suc.e === 'sol') por('sucuri', this.suc); }
     for (const p of this.jac) if (p.e === 'boia' && !(p.y < -.4)) por('jacare', p); const c = this.pouso(b); if (c && this.garcas.some(p => p.e === 'dorme')) por('pouso', c.m); for (const j of this.jib) if (j.g.visible) por('jiboia', j);
     for (const p of this.botos) { const u = p.t / 1.7; if (u > .1 && u < .9) por(p.k, p); } for (const B of this.bandos) if (B.vivo && B.k !== 'garcaV' && B.t > .5) por(B.k, B);

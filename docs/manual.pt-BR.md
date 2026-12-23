@@ -8,7 +8,7 @@ Você começa com uma canoinha a remo e R$ 60. Leva gente, encomendas e carga en
 ribeirinhas, compra barcos maiores, constrói a sua base e vê as vilas crescerem com o que você leva.
 Não existe fim de jogo: você erra e continua.
 
-Esta é a versão **alpha 0.1.6**: o jogo está em teste, e os números deste manual podem mudar.
+Esta é a versão **alpha 0.1.8**: o jogo está em teste, e os números deste manual podem mudar.
 
 ## Índice
 
@@ -123,6 +123,10 @@ escola, o conserto do trapiche ou a comida da festa. Cada um pede duas ou três 
 na vila já conta. O prazo é de quatro dias do rio, ou até a noite da festa. Além do preço das sacas, há um
 prêmio de 20%, e a confiança sobe. Perder o prazo não tem castigo.
 
+**Limpeza da beira.** Uma vila que já conhece você, ou o porto, pode chamar para limpar a água na frente
+dela. São oito coisas boiando. Passe devagar rente a cada uma, a tripulação recolhe, e você encosta para
+entregar. A vila paga R$ 60, a confiança sobe e a água fica limpa por seis dias. Serve até para a montaria.
+
 **Pedidos da época.** Na seca, o Sítio, o Lago e a Roça Velha pedem rancho e gasolina. Na cheia, as vilas
 pedem madeira para as passarelas. Quem pede é a vila que já conhece você.
 
@@ -164,6 +168,8 @@ No São Pedro, acompanhe a procissão de perto para ganhar a confiança de todas
 
 - **Passageiros** pagam pela distância. Batida assusta, e passageiro assustado paga menos.
 - **Encomendas** têm prazo. Atrasada, paga metade.
+- **Carga perdida** é uma encomenda que caiu de outro barco e passa boiando, com uma bandeirola vermelha.
+  Recolha e leve de volta ao dono, que paga pelo favor. Não tem prazo, mas ocupa um lugar de encomenda.
 - **Frete** é carga grande de outra pessoa, do batelão para cima.
 - **Carga própria** você compra em um lugar e vende em outro. Vender muito de uma vez derruba o preço, que volta com o tempo.
 - **Saúde** é serviço público: a secretaria paga a passagem. A caixa de vacinas precisa chegar fria.
