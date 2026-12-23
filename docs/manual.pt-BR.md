@@ -8,7 +8,7 @@ Você começa com uma canoinha a remo e R$ 60. Leva gente, encomendas e carga en
 ribeirinhas, compra barcos maiores, constrói a sua base e vê as vilas crescerem com o que você leva.
 Não existe fim de jogo: você erra e continua.
 
-Esta é a versão **alpha 0.1.9**: o jogo está em teste, e os números deste manual podem mudar.
+Esta é a versão **alpha 0.1.10**: o jogo está em teste, e os números deste manual podem mudar.
 
 ## Índice
 

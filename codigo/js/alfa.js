@@ -1,7 +1,8 @@
 // Versão do jogo, novidades para quem joga e o relatório de problema. Nada sai daqui sozinho: a pessoa lê, e só ela envia.
-export const VERSAO = '0.1.9-alpha', NOME = 'Versão alpha 0.1.9';
+export const VERSAO = '0.1.10-alpha', NOME = 'Versão alpha 0.1.10';
 const PROBLEMAS = 'https://github.com/gamestudio42/wakalaki/issues/new', ZAP = 'https://wa.me/5516999630750'; // o contato só aparece no botão, nunca escrito na tela
 export const NOVIDADES = [
+  ['A pena inteira vale', 'No menu, tocar em qualquer ponto de uma pena abre aquela pena. Antes, perto do centro, podia abrir a vizinha.'],
   ['Telas novas', 'Menos texto e mais desenhos nas vilas, na base, na pescaria, nas opções e nos botões de toque. A explicação comprida abre no ponto de interrogação.'],
   ['Livro do rio', 'Calendário, bichos, peixes, barcos e plantas em um livro só, com modelos em 3D. Abra pela pena Livro ou pela tecla L.'],
   ['Menu das penas', 'Cada pena do menu abre outras penas: Livro, Viagem, Barco, Som e Ajustes.'],

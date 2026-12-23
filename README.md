@@ -24,7 +24,7 @@
   <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
 </p>
 
-> **Alpha 0.1.9.** New screens with more pictures and less text, a feather menu, the river book in 3D
+> **Alpha 0.1.10.** New screens with more pictures and less text, a feather menu, the river book in 3D
 > and three save slots. The campaign, which has no end, and the free ride are both open, on 4 km of river with seven places. Prices and balance are still being tested, and
 > things may change or break.
 

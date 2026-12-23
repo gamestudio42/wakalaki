@@ -8,6 +8,11 @@ Como o número anda:
 - **beta**: todo o conteúdo dentro, só polimento;
 - **1.0**: o lançamento.
 
+## Alfa 0.1.10 (23 de dezembro de 2026)
+
+- **A pena inteira vale.** No menu, tocar em qualquer ponto de uma pena abre aquela pena. Antes, perto do
+  centro, podia abrir a vizinha.
+
 ## Alfa 0.1.9 (23 de dezembro de 2026)
 
 A sua partida continua valendo.

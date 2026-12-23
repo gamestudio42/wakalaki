@@ -8,7 +8,7 @@ export function criarPenas({ menu, grupos, aoVoltarDaFolha, aoFechar }) {
     const d = document.createElement('div'); d.className = 'leque'; d.dataset.g = g; d.setAttribute('role', 'group'); d.setAttribute('aria-label', g === 'raiz' ? 'Menu' : grupos.raiz.find(o => o.leva === g).n);
     grupos[g].forEach((o, i) => {
       const b = o.b = document.createElement('button'), [a, c] = CORES[(i + (g === 'raiz' ? 0 : 1)) % CORES.length]; b.id = o.id; b.setAttribute('aria-label', o.diz || o.n); if (o.leva) b.setAttribute('aria-haspopup', 'true'); b.style.cssText = `--c1:${a};--c2:${c}`;
-      b.innerHTML = `<svg class="pena" viewBox="0 0 146 46" aria-hidden="true"><use href="#pena"/></svg><i>${ico(o.i)}<span>${o.n}</span></i>`;
+      b.innerHTML = `<svg class="pena" viewBox="0 0 146 46" aria-hidden="true"><use href="#pena"/><path class="alvo" d="M14 23C40 8 85 1 118 2c18 1 27 11 27 21s-9 20-27 21C85 45 40 38 14 23z"/></svg><i>${ico(o.i)}<span>${o.n}</span></i>`;
       b.onclick = e => { if (!o.leva) { o.ao(); pintar(); return; } veio[o.leva] = b; ir(o.leva, e.detail === 0); }; d.append(b);
     }); caixa.append(d);
   }
