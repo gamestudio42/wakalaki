@@ -9,6 +9,7 @@ import { Noite } from './noite.js';
 import { Clima, Chuva, TEMPOS, TURNO } from './clima.js';
 import { Agua } from './agua.js';
 import { casario } from './casario.js';
+import { lerPlaca, maquina, guia, Vigia } from './lento.js';
 import { criarVida } from './vida.js';
 import { miudezas, Boiando, Fumaca, Oleo } from './miudezas.js';
 import { Bichos } from './bichos.js';
@@ -99,14 +100,24 @@ async function iniciar(antes = {}) {
     for (const k of ['v-setas', 'v-prof']) if (v && $(k).checked) $(k).click();
   };
   const FOLHAS = ['viagem', 'tempo', 'barco', 'config', 'testes'], tela = { painel: false, mapa: false, ...ler('wakalaki-tela') }; let folha = null;
-  const pintarMenu = () => { for (const k of ['painel', 'mapa']) { $(k).hidden = !tela[k]; $('m-' + k).ariaPressed = !!tela[k]; } for (const k of FOLHAS) { $('f-' + k).hidden = folha !== k; $('m-' + k).ariaPressed = folha === k; } };
+  const pintarMenu = () => { for (const k of ['painel', 'mapa']) { $(k).hidden = !tela[k]; $('m-' + k).ariaPressed = !!tela[k]; } for (const k of FOLHAS) { $('f-' + k).hidden = folha !== k; $('m-' + k).ariaPressed = folha === k; } $('f-lento').hidden = folha !== 'lento'; };
   const abrirMenu = v => { $('menu').classList.toggle('aberto', v); $('bussola').setAttribute('aria-expanded', v); $('leque').inert = !v; if (!v) folha = null; pintarMenu(); };
   $('bussola').onclick = () => { abrirMenu(!$('menu').classList.contains('aberto')); }; for (const k of ['painel', 'mapa']) $('m-' + k).onclick = () => { tela[k] = !tela[k]; guardar('wakalaki-tela', tela); pintarMenu(); }; for (const k of FOLHAS) $('m-' + k).onclick = () => { folha = folha === k ? null : k; if (k === 'viagem') vida.viagem(); pintarMenu(); }; abrirMenu(false); const abrirTestes = () => { const ja = folha === 'testes'; abrirMenu(!ja); if (!ja) { folha = 'testes'; pintarMenu(); } }; $('ir-testes').onclick = abrirTestes;
   const partiu = () => { $('abertura').classList.add('foi'); $('abertura').inert = true; if (vida && !vida.modo) vida.livre(); };
 
   let escala = 1; const tam = () => { R.setPixelRatio(Math.min(devicePixelRatio, 1.5) * escala); R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
-  const qualidade = q => { const [e, s, n] = { baixa: [.7, 0, 256], media: [.85, 1024, 256], alta: [1, 2048, 512] }[q]; escala = e; sol.castShadow = !!s; if (s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } agua.resolucao(n); miudo.densidade({ baixa: .4, media: .72, alta: 1 }[q]); tam(); $('qual').value = q; guardar('rios-qualidade', q); };
-  $('qual').onchange = e => qualidade(e.target.value); const q0 = ler('rios-qualidade'); qualidade(['baixa', 'media', 'alta'].includes(q0) ? q0 : 'alta'); addEventListener('resize', tam);
+  const placa = lerPlaca(R.getContext()), vigia = new Vigia(); const qualidade = (q, escolheu) => { const [e, s, n] = { baixa: [.7, 0, 256], media: [.85, 1024, 256], alta: [1, 2048, 512] }[q]; escala = e; sol.castShadow = !!s; if (s) { sol.shadow.mapSize.set(s, s); sol.shadow.map?.dispose(); sol.shadow.map = null; } agua.resolucao(n); miudo.densidade({ baixa: .4, media: .72, alta: 1 }[q]); tam(); $('qual').value = q; vigia.zerar(); if (escolheu) guardar('rios-qualidade', q); };
+  $('qual').onchange = e => qualidade(e.target.value, true); const q0 = ler('rios-qualidade'); qualidade(['baixa', 'media', 'alta'].includes(q0) ? q0 : placa.tipo === 'integrada' ? 'media' : 'alta'); addEventListener('resize', tam); // quem nunca escolheu começa em Média na placa integrada
+  const verLento = () => { $('lento-guia').innerHTML = guia({ placa, qual: $('qual').value, maq: maquina() }); }, abrirLento = () => { $('lento').hidden = true; verLento(); abrirMenu(true); folha = 'lento'; pintarMenu(); $('f-lento').querySelector('.dentro').scrollTop = 0; };
+  $('ir-lento').onclick = $('lento-como').onclick = abrirLento; $('lento-nao').onclick = () => { $('lento').hidden = true; $('tela').focus({ preventScroll: true }); };
+  $('lento-guia').onclick = async e => {
+    const b = e.target.closest('[data-l]'), k = b?.dataset.l; if (!k) return; if (k !== 'copiar') { qualidade(k, true); verLento(); $('f-lento').querySelector('.dentro').focus(); return; }
+    const c = $('lento-end'); let foi = false; try { await navigator.clipboard.writeText(c.value); foi = true; } catch { c.focus(); c.select(); try { foi = document.execCommand('copy'); } catch { } } b.textContent = foi ? 'Copiado' : 'Use Ctrl+C';
+  };
+  const medir = (fps, seg) => { // chamado duas vezes por segundo
+    if (folha === 'lento') { $('lento-fps').textContent = `${fps} fps`; return; } if (!vigia.passo(fps, seg, vida.modo && !vida.amarra && !folha && $('praca').hidden)) return;
+    vigia.zerar(); if (ler('wakalaki-lento') === placa.nome + placa.tipo) return; guardar('wakalaki-lento', placa.nome + placa.tipo); $('lento').hidden = false; // uma vez por placa
+  };
 
   // ---------- controles ----------
   const tec = new Set(), MAPA = { KeyW: 'f', ArrowUp: 'f', KeyS: 't', ArrowDown: 't', KeyA: 'e', ArrowLeft: 'e', KeyD: 'd', ArrowRight: 'd' };
@@ -247,7 +258,7 @@ async function iniciar(antes = {}) {
   }
   const cq = { ini: 0, q: 0 };
   function quadro(ms) {
-    const dt = Math.min((ms - (tf || ms)) / 1000, .1); tf = ms; if (window.pausa) return; avancar(dt); R.render(cena, cam); let f = 0; cq.q++; if (ms - cq.ini > 500) { f = Math.round(cq.q * 1000 / (ms - cq.ini)); cq.ini = ms; cq.q = 0; } if (qf++ % 4 === 0 || f) hud(f);
+    const dt = Math.min((ms - (tf || ms)) / 1000, .1); tf = ms; if (window.pausa) return; avancar(dt); R.render(cena, cam); let f = 0; cq.q++; if (ms - cq.ini > 500) { f = Math.round(cq.q * 1000 / (ms - cq.ini)); medir(f, (ms - cq.ini) / 1000); cq.ini = ms; cq.q = 0; } if (qf++ % 4 === 0 || f) hud(f);
   }
   aplicar(); rio.nivel = rio.alvo; rio.resolver(); embarcar(FROTA[antes.barco] ? antes.barco : FROTA[ler('wakalaki-barco')] ? ler('wakalaki-barco') : 'rabeta', true); ir(LUGARES[0]); if (antes.b && typeof antes.b.x === 'number') sim.por(antes.b.x, antes.b.z, antes.b.yaw);
   $('vida-ir').textContent = vida.temSalvo() ? 'Continuar a vida no rio' : 'Começar a vida no rio'; $('vida-ir').onclick = () => { ligarSom(); vida.comecar(); }; $('livre-ir').onclick = () => { ligarSom(); vida.livre(); $('tela').focus(); }; addEventListener('pagehide', () => vida.salvar());

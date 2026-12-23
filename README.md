@@ -24,7 +24,7 @@
   <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
 </p>
 
-> **Prototype 24.** The campaign and the free ride are both open, on 4 km of river with seven
+> **Prototype 25.** The campaign and the free ride are both open, on 4 km of river with seven
 > places. Prices and balance are still being tested.
 
 ## Manual
@@ -96,6 +96,19 @@ Open **[gamestudio42.github.io/wakalaki](https://gamestudio42.github.io/wakalaki
 | Sound | `M` |
 
 On a touch screen the same actions are on-screen buttons.
+
+### Running slowly?
+
+Many laptops have two graphics cards, and the browser may be using the weaker one. In the game, open
+**Configurações** and press **Jogo lento?** to see the frame rate and the card in use. To switch to an
+NVIDIA or AMD card in Chrome on Windows:
+
+1. Copy this address into a new tab: `chrome://flags/#force-high-performance-gpu`
+2. Set **Force High Performance GPU** to **Enabled** and press **Relaunch**.
+
+It uses more battery; set it back to **Default** to undo. With only an integrated card, lower
+**Qualidade** to Média or Baixa. The full steps are in the
+[manual](docs/manual.pt-BR.md#12-jogo-lento) (Portuguese).
 
 ## Develop
 

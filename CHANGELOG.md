@@ -2,6 +2,12 @@
 
 WAKALAKI, de Game Studio 42. A versão mais nova fica no topo.
 
+## Protótipo 25 (23 de dezembro de 2026)
+
+- Aviso quando o jogo está lento, com o passo a passo para usar a placa de vídeo mais forte.
+- Botão "Jogo lento?" em Configurações, com os fps e a placa em uso.
+- Em placa integrada, a qualidade começa em Média para quem nunca escolheu.
+
 ## Protótipo 24 (23 de dezembro de 2026)
 
 A primeira versão publicada no GitHub.

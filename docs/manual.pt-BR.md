@@ -8,7 +8,7 @@ Você começa com uma canoinha a remo e R$ 60. Leva gente, encomendas e carga en
 ribeirinhas, compra barcos maiores, constrói a sua base e vê as vilas crescerem com o que você leva.
 Não existe fim de jogo: você erra e continua.
 
-Os números deste manual são os do protótipo 24 e podem mudar.
+Os números deste manual são os do protótipo 25 e podem mudar.
 
 ## Índice
 
@@ -23,6 +23,7 @@ Os números deste manual são os do protótipo 24 e podem mudar.
 9. [A sua base e os pilotos](#9-a-sua-base-e-os-pilotos)
 10. [Comida e disposição](#10-comida-e-disposição)
 11. [Jogo salvo](#11-jogo-salvo)
+12. [Jogo lento?](#12-jogo-lento)
 
 ## 1. Começando
 
@@ -202,3 +203,32 @@ Alguns dão um efeito leve por algumas horas. Dá para levar até duas marmitas 
 
 O progresso fica guardado no navegador em que você joga. Ele não passa de um aparelho para outro, e
 limpar os dados do navegador apaga o jogo salvo.
+
+## 12. Jogo lento?
+
+O bom é perto de 60 fps. Em **Configurações**, o botão **Jogo lento?** mostra os fps, a placa de vídeo
+em uso e este mesmo passo a passo. Se o jogo ficar lento por uns segundos, ele também avisa sozinho.
+
+**Se o computador tem placa NVIDIA ou AMD.** Muitos notebooks têm duas placas, e o navegador pode estar
+usando a mais fraca. O jogo não consegue trocar sozinho, mas você consegue. No Chrome do Windows:
+
+1. Copie este endereço:
+
+   ```text
+   chrome://flags/#force-high-performance-gpu
+   ```
+
+2. Abra uma aba nova, cole na barra de endereço e aperte Enter.
+3. Em **Force High Performance GPU**, escolha **Enabled** (ou Ativado).
+4. Clique em **Relaunch** (ou Reiniciar). O navegador fecha e abre sozinho.
+5. Volte ao jogo e veja em **Jogo lento?** se o nome da placa mudou.
+
+Isso gasta mais bateria. Para desfazer, volte a opção para **Default** (ou Padrão).
+
+**Se não mudou.** No Windows, abra Configurações, Sistema, Tela, Elementos gráficos. Escolha o navegador,
+marque Alto desempenho e salve. Depois feche todas as janelas do navegador e abra de novo.
+
+**Se só tem a placa que vem no processador.** Em **Configurações**, baixe a **Qualidade** para Média ou
+Baixa. Nessas placas o jogo já começa em Média, se você nunca escolheu a qualidade.
+
+Também ajuda fechar outras abas e programas e ligar o notebook na tomada.

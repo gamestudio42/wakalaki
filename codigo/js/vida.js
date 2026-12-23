@@ -242,7 +242,7 @@ export function criarVida(J) { // J: sim, rio, casas, aviso, embarcar, vis, ler,
   }
   function tecla(e) { // devolve true quando a tecla já foi usada
     ultimaTecla = true; if (e.code === 'KeyG') { lacar(); return true; } if (e.code === 'KeyF' && modo === 'vida' && !amarra) { abrirMarmita(); return true; }
-    if (e.code === 'Space') { if (['INPUT', 'SELECT'].includes(e.target.tagName) || e.target.tagName === 'BUTTON' && e.target.id !== 'soltar') return true; e.preventDefault(); if (amarra) soltar(); else if (perto && frouxo() <= 2.6) encostar(perto); return true; }
+    if (e.code === 'Space') { if (['INPUT', 'SELECT', 'SUMMARY'].includes(e.target.tagName) || e.target.tagName === 'BUTTON' && e.target.id !== 'soltar') return true; e.preventDefault(); if (amarra) soltar(); else if (perto && frouxo() <= 2.6) encostar(perto); return true; }
     if (amarra && modo !== 'vida') { if (['KeyW', 'ArrowUp', 'KeyS', 'ArrowDown', 'KeyR', 'KeyB'].includes(e.code)) soltar(); return false; }
     if (amarra) { if (['KeyW', 'ArrowUp'].includes(e.code) && !$('praca').contains(document.activeElement)) { soltar(); return false; } return !['KeyT', 'KeyM', 'KeyC', 'KeyH', 'Escape', 'Tab', 'Enter'].includes(e.code); }
     if (modo !== 'vida') return false; if (e.code === 'KeyB') { J.aviso(V.temObra('trapiche') ? 'Seus barcos ficam no trapiche da sua base' : 'Seus barcos ficam em Porto Barranco'); return true; } if (e.code === 'KeyR') { rebocar(); return true; } return false;
