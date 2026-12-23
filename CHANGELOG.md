@@ -8,6 +8,18 @@ Como o número anda:
 - **beta**: todo o conteúdo dentro, só polimento;
 - **1.0**: o lançamento.
 
+## Alfa 0.1.9 (23 de dezembro de 2026)
+
+A sua partida continua valendo.
+
+- **Telas novas.** Menos texto e mais desenhos nas vilas, na base, na pescaria, nas opções e nos botões de
+  toque. A explicação comprida abre no ponto de interrogação.
+- **Livro do rio.** Calendário, bichos, peixes, barcos e plantas em um livro só, com modelos em 3D. Abra
+  pela pena Livro ou pela tecla L.
+- **Menu das penas.** Cada pena do menu abre outras penas: Livro, Viagem, Barco, Som e Ajustes.
+- **Três lugares para guardar partidas.** A partida continua se salvando sozinha, e agora dá para guardar
+  outras três, carregar, apagar e começar um jogo novo. Fica na entrada e na pena Ajustes, em Partidas.
+
 ## Alfa 0.1.8 (23 de dezembro de 2026)
 
 A sua partida continua valendo.

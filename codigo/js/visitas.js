@@ -72,7 +72,7 @@ export class Olhar { // junta o que está à vista e conta para o passeio, para 
     for (const k of agora) { this.t[k] = (this.t[k] || 0) + dt; if (this.t[k] >= BICHOS[k].s) ve.push(k); }
     if (this.parado > 6 && o.chuva < .3 && o.nuvem < .7) { if (naHoraDe('por', o.hora)) ve.push('por'); if (naHoraDe('luar', o.hora) && o.lua > .15) ve.push('luar'); }
     for (const k of ve) {
-      if (BICHOS[k]) { const c = C[k]; if (!c) { C[k] = { t: s.t, n: 1, u: s.t }; av ||= `Novo no caderno: ${BICHOS[k].n.toLowerCase()}`; } else if (s.t - c.u > 1) { c.n++; c.u = s.t; } }
+      if (BICHOS[k]) { const c = C[k]; if (!c) { C[k] = { t: s.t, n: 1, u: s.t }; av ||= `Novo no livro: ${BICHOS[k].n.toLowerCase()}`; } else if (s.t - c.u > 1) { c.n++; c.u = s.t; } }
       if (tour && !tour.viu[k]) { tour.viu[k] = s.t; const quis = tour.quer.includes(k), f = tour.quer.filter(q => !tour.viu[q]).length; if (quis || !av?.startsWith('Os visitantes')) av = quis ? `Os visitantes viram ${nomeQ(k)}!${f ? '' : ' Viram tudo o que queriam'}` : `Surpresa no passeio: ${(BICHOS[k] || CENAS[k]).n.toLowerCase()}`; }
     }
     if (tour && !tour.av && tour.ate - s.t < 1.5) { tour.av = 1; av ||= `Passeio acabando: volte a ${V.lugares[tour.para].n}`; }

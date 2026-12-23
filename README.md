@@ -24,8 +24,8 @@
   <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
 </p>
 
-> **Alpha 0.1.8.** People who move and work, a cleaner river, riverside clean-ups and lost cargo to
-> return. The campaign, which has no end, and the free ride are both open, on 4 km of river with seven places. Prices and balance are still being tested, and
+> **Alpha 0.1.9.** New screens with more pictures and less text, a feather menu, the river book in 3D
+> and three save slots. The campaign, which has no end, and the free ride are both open, on 4 km of river with seven places. Prices and balance are still being tested, and
 > things may change or break.
 
 ## Manual
@@ -62,8 +62,18 @@ Night falls, the lanterns light up and the moon changes phase.
 Repair the hull and the engine with your own hands.
 </td>
 <td align="center" width="50%" valign="top">
-<img src="docs/screenshots/almanac.jpg" alt="The river almanac: a wheel of ten feathers with the seasons and the festivals" width="460"><br>
-The river almanac: seasons, festivals, market day and the moon.
+<img src="docs/screenshots/book.jpg" alt="The river book open on the animals page, with a 3D model of two egrets" width="460"><br>
+The river book: calendar, animals, fish, boats and plants.
+</td>
+</tr>
+<tr>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/menu.jpg" alt="The menu open as a fan of five feathers around the compass" width="460"><br>
+The menu opens as a fan of feathers around the compass.
+</td>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/saves.jpg" alt="The saves screen: the current game and three slots" width="460"><br>
+The game saves itself, and three slots keep other journeys.
 </td>
 </tr>
 </table>
@@ -83,7 +93,7 @@ The river almanac: seasons, festivals, market day and the moon.
 - **Your boat, your way.** Fit a stronger engine, a bigger tank, a tougher hull, cushions or a
   searchlight, and save the routes you like for the compass to follow.
 - **Fish, look and listen.** Fish with a partner or alone, take tourists and scientists to see the
-  animals, fill the animal notebook, and tune the on-board radio.
+  animals, fill the river book, and tune the on-board radio.
 - **Everything moves.** People sweep, saw, carry sacks and run from the rain; herons, macaws, dolphins, caimans, children, smoke and lanterns. No
   animal is hunted and none attacks you; fishing follows the closed season.
 - **No game over.** You make mistakes and carry on.
@@ -109,7 +119,7 @@ shows the steps.
 | Eat the packed meal | `F` |
 | Call a tow (campaign) | `R` |
 | Change boat (free ride) | `B` |
-| Almanac, menu | `L`, `H` |
+| River book, menu | `L`, `H`; `Esc` goes back |
 | Camera | Drag to turn, wheel to zoom, `C` to fix |
 | On-board radio, next station, party on board | `N`, `V`, `J` |
 | Sound | `M` |
@@ -119,7 +129,7 @@ On a touch screen the same actions are on-screen buttons.
 ### Running slowly?
 
 Many laptops have two graphics cards, and the browser may be using the weaker one. In the game, open
-**Configurações** and press **Jogo lento?** to see the frame rate and the card in use. To switch to an
+**Ajustes**, then **Opções**, and press **Jogo lento?** to see the frame rate and the card in use. To switch to an
 NVIDIA or AMD card in Chrome on Windows:
 
 1. Copy this address into a new tab: `chrome://flags/#force-high-performance-gpu`
@@ -131,8 +141,8 @@ It uses more battery; set it back to **Default** to undo. With only an integrate
 
 ## Report a problem
 
-This is an alpha, so reports help a lot. In the game, open **Configurações** and press **Relatar
-problema**, or [open an issue here](https://github.com/gamestudio42/wakalaki/issues/new/choose), in
+This is an alpha, so reports help a lot. In the game, open **Ajustes**, then **Opções**, and press
+**Relatar problema**, or [open an issue here](https://github.com/gamestudio42/wakalaki/issues/new/choose), in
 Portuguese or English. An issue needs a free GitHub account and is public: leave out personal details.
 
 ## Develop

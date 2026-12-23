@@ -67,7 +67,8 @@ const porPedaco = (faz, junta) => rio => { const g = new T.Group(), tudo = { g }
 export const floresta = porPedaco(florestaEm, ['fixos']), plantas = porPedaco(plantasEm, ['touceiras', 'fixos']);
 export function mostrarPerto(g, z, alcance) { for (const c of g.children) { const u = c.userData; c.visible = z > u.z0 - alcance && z < u.z1 + alcance; } }
 
-export const arvore = () => (MODELOS ||= modelos()).comum; // a mesma árvore da mata, para quem precisa de uma solta
+export const arvores = () => MODELOS ||= modelos(), PLANTAS = {}; // PLANTAS: as da beira, para o Livro do rio
+export const arvore = () => arvores().comum; // a mesma árvore da mata, para quem precisa de uma solta
 let MODELOS; function florestaEm(rio, z0, z1, n) {
   const R = rng(21 + n * 101), g = new T.Group(), M = MODELOS ||= modelos(), F = 50, fixos = [], mm = matMata('.012'), mc = matMata('.06'), inst = [];
   const o = new T.Object3D(), sorte = [];
@@ -108,7 +109,7 @@ function plantasEm(rio, z0, z1, parte) {
   const an = []; for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3, s = Math.sin(a), c = Math.cos(a), x = s * .5, z = c * .5, h = 1.3 + R() * .7; an.push(tri([0, -.4, 0, .05, -.4, .03, x * .7, h, z * .7, x * .4 + c * .3, h - .05, z * .4 - s * .3, x * .4 - c * .3, h - .05, z * .4 + s * .3, x * 2.3, h - .25, z * 2.3], i % 2 ? '#3f8f3c' : '#56a545')); }
   const aninga = juntar(an);
   const bu = [pintar(new T.CylinderGeometry(.17, .22, 8.6, 6).translate(0, 3.7, 0), '#8c8170', .04, R)]; for (let i = 0; i < 11; i++) { const a = i * 1.71, inc = -.5 + (i % 4) * .36, f = new T.CircleGeometry(1.25, 7, 0, 4.2).rotateZ(-.53).rotateX(-Math.PI / 2 + inc).translate(0, 0, 1.5).rotateY(a).translate(0, 8, 0); bu.push(pintar(f, i % 2 ? '#4e9a43' : '#3c8438', .06, R)); }
-  const buriti = juntar(bu), fixos = [], L = { aguape: [], flor: [], vitoria: [], florV: [], aninga: [], buriti: [] };
+  const buriti = juntar(bu); Object.assign(PLANTAS, { flor, vitoria, florV, aninga, buriti }); const fixos = [], L = { aguape: [], flor: [], vitoria: [], florV: [], aninga: [], buriti: [] };
   for (let z = parte ? z0 - 50 : 60; z < z1 - 50; z += 5) for (let x = X0 + 14; x < X0 + LX - 14; x += 5) { // tapetes onde a água é mansa e rasa
     const px = x + (R() - .5) * 4, pz = z + (R() - .5) * 4, y = rio.chao(px, pz), [u, v] = rio.corrente(px, pz), ig = distIgarape(px, pz); if (y > -.35 || y < -2.7 || Math.hypot(u, v) > (ig < 9 ? .3 : .2)) continue;
     if (noise(px / 13 + 7, pz / 13) < (ig < 9 ? .55 : .6)) continue; const lago = Math.hypot(px - LAGO.x, pz - LAGO.z) < LAGO.r - 3;

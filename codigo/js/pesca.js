@@ -2,6 +2,8 @@
 // É pesca de subsistência: o que se pega é comida, sua ou da vila, e nunca carga para vender.
 // As formas são do jogo, sem grafismo de nenhum povo. Só a ferramenta aparece, como no reparo.
 import { defeso } from './economia.js';
+import { fig } from './figuras.js';
+import { ico } from './icones.js';
 import { luarDe, relogio, diaDe, LUAS } from './calendario.js';
 import { centro, meiaLarg, distAfluente, distIgarape, LAGO, CABECEIRA } from './rio.js';
 
@@ -66,7 +68,7 @@ export function guardarPeixe(V, f) { const s = caderno(V); if (!cabeHoje(V, f.kg
 export const num = (v, d = 1) => v.toFixed(d).replace('.', ','), pesoDe = kg => kg < 1 ? `${Math.max(10, Math.round(kg * 100) * 10)} g` : `${num(kg)} kg`, PORCAO = .5;
 export function painelPescado(V, l) { // na parte Comer do painel, quando há peixe a bordo
   const s = caderno(V), b = s.bordo; if (!b.length) return ''; const c = {}; let kg = 0; for (const f of b) { c[f.k] = (c[f.k] || 0) + 1; kg += f.kg; } const h = Math.ceil((V.s.carga.gelo?.q ? 72 : 24) - (V.s.t - Math.min(...b.map(f => f.t)))), ja = s.deu[l] === diaDe(V.tt);
-  return `<h3>Peixe que você pescou</h3><ul><li><div><b>${Object.keys(c).map(k => `${c[k]} ${PEIXES[k].n.toLowerCase()}${c[k] > 1 ? 's' : ''}`).join(', ')}</b><small>${pesoDe(kg)}, fresco por mais ${h} h${V.s.carga.gelo?.q ? ', no gelo' : ''}. É para comer ou dar: esse peixe não se vende.</small></div><button data-a="pescado:comer" class="sim" ${V.s.disp > .97 ? 'disabled' : ''}>Assar e comer</button>${l === 'base' ? '' : `<button data-a="pescado:dar" ${ja ? 'disabled' : ''}>${ja ? 'Já deu hoje' : 'Dar para a vila'}</button>`}</li></ul>`;
+  return `<h3>Peixe que você pescou</h3><ul><li>${fig('peixe')}<div><b>${Object.keys(c).map(k => `${c[k]} ${PEIXES[k].n.toLowerCase()}${c[k] > 1 ? 's' : ''}`).join(', ')}</b><small>${pesoDe(kg)}, fresco por mais ${h} h${V.s.carga.gelo?.q ? ', no gelo' : ''}. É para comer ou dar: esse peixe não se vende.</small></div><button data-a="pescado:comer" class="sim" ${V.s.disp > .97 ? 'disabled' : ''}>Assar e comer</button>${l === 'base' ? '' : `<button data-a="pescado:dar" ${ja ? 'disabled' : ''}>${ja ? 'Já deu hoje' : 'Dar para a vila'}</button>`}</li></ul>`;
 }
 export function cliquePescado(V, x, l) {
   const s = caderno(V), b = s.bordo; if (!b.length) return 'O peixe passou do ponto';
@@ -82,7 +84,7 @@ const CEUS = { // céu, desenho do céu, mata, veio da mata, astro
   dia: ['#f3dfae', '#e6c988', '#2c5a3c', '#1d3f2a', '#fbf1d8'], lusco: [C.verm, '#a32618', C.vinho, '#a32618', C.amar], noite: [C.noite, '#1c4672', '#081a30', '#1c4672', C.palha] };
 const AGUAS = { dia: { barro: ['#a5743f', '#8d6033', '#c4955a'], preta: ['#4a3020', '#38230f', '#7a5230'] }, lusco: { barro: ['#6b2f1b', '#4f2013', '#d98a1f'], preta: ['#3a1a10', '#280f08', '#a5512a'] }, noite: { barro: ['#132a44', '#0a1c33', '#2a5a8c'], preta: ['#0c1b2e', '#071220', '#1f4a78'] } };
 const CASCO = { montaria: ['#7d5636', '#5a3d28'], rabeta: ['#2f7f78', '#1d5450'], voadeira: ['#9fabae', '#6f7d81'], batelao: ['#2c5cae', '#1d4080'], linha: ['#e9dcc0', '#b8a888'], recreio: ['#e9ead9', '#b4b8a4'], balsa: ['#7d898c', '#525e62'] };
-const ISCAS = { fruta: 'Fruta', minhoca: 'Minhoca', peixe: 'Pedaço de peixe' }, PETR = { canico: 'Caniço', linha: 'Linha de mão' }, DICA = { canico: 'Caniço: bom na beira, para peixe pequeno.', linha: 'Linha de mão: vai ao fundo e aguenta peixe grande.' };
+const ISCAS = { fruta: 'Fruta', minhoca: 'Minhoca', peixe: 'Peixe' }, PETR = { canico: 'Caniço', linha: 'Linha de mão' }, DICA = { canico: 'Caniço: bom na beira, para peixe pequeno.', linha: 'Linha de mão: vai ao fundo e aguenta peixe grande.' };
 
 let c = null, X0 = 470, Y0 = 300, LX = 600, LY = 340, S = 1, CSS = 1;
 const pol = (p, cor, borda, w = 3) => { c.beginPath(); p.forEach(q => c.lineTo(q[0], q[1])); c.closePath(); if (cor) { c.fillStyle = cor; c.fill(); } if (borda) { c.strokeStyle = borda; c.lineWidth = w; c.lineJoin = 'miter'; c.stroke(); } };
@@ -117,6 +119,8 @@ const FORMA = {
   tucunare: { f: .33, b: .38, cor: ['#5e6a2c', '#d1a932', '#fbf1d8'], cauda: '#7c7a2e', nad: C.verm, r: 1, longa: 1, extra: (L, H) => { for (const u of [-.12, .06, .24]) pol([[L * u - L * .03, -H], [L * u + L * .03, -H], [L * u, H * .4]], C.tinta); }, ocelo: 1 },
   jatuarana: { f: .33, b: .42, cor: ['#4a5a5c', '#bcc4bb', '#fbf1d8'], cauda: C.vinho, nad: '#c9622e', extra: (L, H) => { oval(-L * .235, -H * .12, L * .026, L * .032, C.tinta); for (let i = 0; i < 4; i++) lin([[-L * .16, -H * (.4 - i * .22)], [L * .34, -H * (.26 - i * .15)]], 2, 'rgba(31,19,11,.28)'); } },
   pescada: { f: .27, b: .36, cor: ['#6b7f86', '#d3d9d3', '#fffaf0'], cauda: '#9aa7a6', nad: '#d9b46a', r: 1, longa: 1, extra: (L, H) => { lin([[-L * .24, -H * .2], [-L * .02, -H * .02], [L * .38, 0]], 3, '#7f8d8f'); los(-L * .2, H * .3, L * .026, L * .026, C.tinta); } },
+  curimata: { f: .36, b: .4, cor: ['#5c6a68', '#c3c7b8', '#fbf1d8'], cauda: '#8f9a94', nad: '#b59a5a', extra: (L, H) => { los(L * .33, 0, L * .02, H * .2, 'rgba(31,19,11,.6)'); } },
+  jaraqui: { f: .35, b: .42, cor: ['#54675f', '#bcc5b4', '#fbf1d8'], cauda: '#d98a1f', nad: '#d98a1f', extra: (L, H) => { for (let i = 0; i < 6; i++) lin([[-L * .18, H * (-.55 + i * .2)], [L * .36, H * (-.3 + i * .11)]], 2.5, 'rgba(31,19,11,.34)'); } },
   surubim: { f: .19, b: .34, cor: ['#4a463b', '#a29b84', '#fbf1d8'], cauda: '#6b6555', nad: '#8b846f', barba: .42, couro: 1, chato: 1, extra: (L, H) => { for (let i = 0; i < 9; i++) pol([[L * (-.2 + i * .066) - 4, -H], [L * (-.2 + i * .066) + 4, -H], [L * (-.2 + i * .066), H * .35]], C.tinta); for (let i = 0; i < 8; i++) oval(L * (-.17 + i * .07), H * .5, 3.5, 3.5, C.tinta); } },
 };
 function peixe(k, L, abana = 0) { // de lado, com a boca à esquerda e o meio na origem
@@ -189,7 +193,7 @@ function sinal() { // força na linha: coluna de losangos, como a do reparo
 }
 function mostra() { // o peixe, grande, para ver bem antes de decidir
   const L = Math.min(X0 * 1.45, 330 + f.cm * 4.2) * (LX < 400 ? .86 : 1), y = -LY * .02 + 16; c.fillStyle = 'rgba(31,19,11,.5)'; c.fillRect(-LX - 5, -LY - 5, LX * 2 + 10, LY * 2 + 10); const h = Math.min(LY * .62, 205); pol([[-L * .72, y], [-L * .6, y - h], [L * .6, y - h], [L * .72, y], [L * .6, y + h], [-L * .6, y + h]], C.palha, C.tinta, 8); for (const s of [-1, 1]) lin(zig(-L * .57, L * .57, y + s * (h - 22), 32, 7), 5, C.verm);
-  c.save(); c.translate(0, y + (pego ? 22 : -4)); peixe(f.k, Math.min(L, (h * 2 - 150) / (FORMA[f.k].f + .17)), calmo.matches ? 0 : Math.sin(tt * 2.4) * .16 * Math.max(0, 1 - t / 5)); c.restore(); if (pego) { letreiro(pego === 2 ? 'O seu maior' : 'Peixe novo no caderno', 0, y - h + 52, C.amar, 25); }
+  c.save(); c.translate(0, y + (pego ? 22 : -4)); peixe(f.k, Math.min(L, (h * 2 - 150) / (FORMA[f.k].f + .17)), calmo.matches ? 0 : Math.sin(tt * 2.4) * .16 * Math.max(0, 1 - t / 5)); c.restore(); if (pego) { letreiro(pego === 2 ? 'O seu maior' : 'Peixe novo no livro', 0, y - h + 52, C.amar, 25); }
 }
 function chuva() { const v = window.jogo?.clima?.chuva || 0; if (v < .1 || calmo.matches) return; c.globalAlpha = .4; for (let i = 0; i < v * 46; i++) { const x = ((i * 97.3 + tt * 60) % (LX * 2)) - LX, y = ((i * 53.7 + tt * 900) % (LY * 2)) - LY; lin([[x, y], [x - 5, y + 24]], 2, C.palha); } c.globalAlpha = 1; }
 
@@ -236,8 +240,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>#pescaria{position:fixed;i
 #pescaria .fala{position:relative;padding:26px 24px max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:12px 28px;min-height:128px}#pescaria .fala::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:var(--faixa) center/17px 14px repeat-x}
 #pescaria .txt{flex:1 1 20em;max-width:34em}#pescaria h2{margin:0;padding:0;background:none;color:var(--papel);font:700 clamp(19px,2vw,25px)/1.15 var(--letra);text-wrap:balance}#pescaria p{margin:3px 0 0;font-size:16px;line-height:1.35;text-wrap:pretty}
 #pescaria button{font:700 17px/1 var(--letra);padding:5px 14px 0;min-height:44px;border:2px solid var(--papel);background:var(--tinta);color:var(--papel);white-space:nowrap}#pescaria button:hover,#pescaria .sim{background:var(--azul)}#pescaria button[aria-pressed=true]{background:var(--amar);color:var(--tinta)}
-#pescaria .esc{display:grid;gap:6px}#pescaria .esc div{display:flex;gap:6px}#pescaria .fim{display:flex;gap:8px}
-@media(max-width:820px){#pescaria .fala{flex-wrap:wrap;justify-content:space-between;padding-inline:14px;min-height:212px;align-content:start;gap:10px}#pescaria .txt{flex:0 0 100%;order:-1;min-height:68px}#pescaria .esc{flex:1}#pescaria button{padding-inline:10px;font-size:16px}#pescaria .esc button{flex:auto}}
+#pescaria button,#pescar:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:7px}#pescaria button .ico,#pescar .ico{flex:none;width:21px;height:21px;margin-top:-5px}#pescaria .esc,#pescaria .fim{flex:none}#pescaria .esc{display:grid;gap:6px}#pescaria .esc div{display:flex;gap:6px}#pescaria .fim{display:flex;gap:8px}
+@media(max-width:820px){#pescaria .fala{flex-wrap:wrap;justify-content:space-between;padding-inline:14px;min-height:212px;align-content:start;gap:10px}#pescaria .txt{flex:0 0 100%;max-width:none;order:-1;min-height:68px}#pescaria .esc{flex:1 1 0}#pescaria button{padding-inline:10px;font-size:16px}#pescaria .esc button{flex:auto}}
 @media(max-height:480px){#pescaria .fala{flex-wrap:nowrap;min-height:84px;padding-block:16px 6px;gap:12px}#pescaria .fala::before{height:10px;background-size:12px 10px}#pescaria .txt{flex:1 1 12em;order:0;min-height:0}#pescaria p{font-size:13px;line-height:1.25}#pescaria h2{font-size:17px}#pescaria .esc{flex:none;gap:4px}#pescaria button{min-height:36px;font-size:14px;padding-inline:9px}}
 #pescar{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:3;white-space:nowrap;font:700 20px/1 var(--letra);padding:6px 26px 0;min-height:54px;border:3px solid var(--papel);background:var(--tinta);color:var(--papel)}#pescar:hover{background:var(--azul)}body:has(:is(#encosta,#laca):not([hidden])) #pescar{bottom:138px}body:has(#praca:not([hidden])) #pescar,body:has(#abertura:not(.foi)) #pescar{display:none}
 @media(pointer:coarse){#pescar{bottom:228px}body:has(:is(#encosta,#laca):not([hidden])) #pescar{bottom:290px}}@media(pointer:coarse) and (max-width:900px){body:has(.folha:not([hidden],dialog)) #pescar{display:none}}@media(max-height:480px) and (pointer:coarse){#pescar{bottom:76px}body:has(:is(#encosta,#laca):not([hidden])) #pescar{bottom:138px}}@media(max-height:480px){body:has(.folha:not([hidden],dialog)) #pescar{display:none}}</style>`);
@@ -247,11 +251,11 @@ const quieto = () => vida.ancorado === true || Math.hypot(sim.b.vx, sim.b.vz) < 
 function impede() { // devolve por que não dá para pescar aqui, ou '' se dá
   const b = sim.b; if (vida.amarra) return 'Solte as cordas e pare num remanso para pescar'; if (!quieto()) return 'Pare o barco para pescar: perto da beira a água corre menos'; if (rio.prof(b.x, b.z) < .4) return 'Raso demais para pescar'; const v = vedado(b.x, b.z); return v ? `Aqui é proibido pescar: fica a menos de 200 m ${v.n}` : '';
 }
-let calma = 0; function vigiar() { const pode = !window.dupla?.ativa && vida.modo && !window.pausa && !vida.amarra && !impede() && !sim.b.rem; calma = pode ? calma + 1 : 0; botao.hidden = calma < 4; if (calma === 4) botao.textContent = dedo() ? 'Pescar' : 'P: pescar'; } setInterval(vigiar, 350);
+let calma = 0; function vigiar() { const pode = !window.dupla?.ativa && vida.modo && !window.pausa && !vida.amarra && !impede() && !sim.b.rem; calma = pode ? calma + 1 : 0; botao.hidden = calma < 4; if (calma === 4) botao.innerHTML = ico('pescar') + (dedo() ? 'Pescar' : 'P: pescar'); } setInterval(vigiar, 350);
 
 function botoes() {
-  const e = $r('.esc'), m = $r('.fim'); e.hidden = est === 'peixe'; m.hidden = est !== 'peixe'; if (est === 'peixe') { m.innerHTML = f.volta || f.cheio ? '<button class="sim" data-p="solta">Devolver ao rio</button>' : '<button class="sim" data-p="leva">Guardar para comer</button><button data-p="solta">Soltar</button>'; return; }
-  e.innerHTML = `<div role="group" aria-label="Petrecho">${Object.keys(PETR).map(k => `<button data-p="petr:${k}" aria-pressed="${petr === k}">${PETR[k]}</button>`).join('')}</div><div role="group" aria-label="Isca">${Object.keys(ISCAS).map(k => `<button data-p="isca:${k}" aria-pressed="${isca === k}">${ISCAS[k]}</button>`).join('')}</div>`; for (const b of e.querySelectorAll('button')) b.disabled = est !== 'pronto' && est !== 'espera';
+  const e = $r('.esc'), m = $r('.fim'); e.hidden = est === 'peixe'; m.hidden = est !== 'peixe'; if (est === 'peixe') { m.innerHTML = f.volta || f.cheio ? `<button class="sim" data-p="solta">${ico('voltar')}Devolver</button>` : `<button class="sim" data-p="leva">${ico('prato')}Guardar</button><button data-p="solta">${ico('voltar')}Soltar</button>`; return; }
+  e.innerHTML = `<div role="group" aria-label="Petrecho">${Object.keys(PETR).map(k => `<button data-p="petr:${k}" aria-pressed="${petr === k}">${ico(k === 'canico' ? 'pescar' : 'linha')}${PETR[k]}</button>`).join('')}</div><div role="group" aria-label="Isca">${Object.keys(ISCAS).map(k => `<button data-p="isca:${k}" aria-pressed="${isca === k}">${ico(k === 'peixe' ? 'peixes' : k)}${ISCAS[k]}</button>`).join('')}</div>`; for (const b of e.querySelectorAll('button')) b.disabled = est !== 'pronto' && est !== 'espera';
 }
 function clicar(e) {
   const b = e.target.closest('[data-p]'); if (!b) return; const [a, x] = b.dataset.p.split(':'); if (a === 'sai') return fechar(); if (a === 'leva' || a === 'solta') return decidir(a === 'leva'); if (est !== 'pronto' && est !== 'espera') return; if (a === 'petr') petr = x; if (a === 'isca') isca = x; const h = b.dataset.p; pronto(); caixa.querySelector(`[data-p="${h}"]`)?.focus({ preventScroll: true });

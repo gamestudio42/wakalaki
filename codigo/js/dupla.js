@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { Obra } from './estaleiro.js';
 import { defeso } from './economia.js';
+import { ico } from './icones.js';
 import { FROTA } from './frota.js';
 import { clamp } from './rio.js';
 import { VILA } from './vilas.js';
@@ -32,7 +33,7 @@ export function criarDupla({ rio, sim, rel, vida, aviso, vis, cena, grupo, bicho
   // ---------- a caixa de baixo ----------
   document.head.insertAdjacentHTML('beforeend', `<style>#dupla{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:3;box-sizing:border-box;width:min(430px,calc(100vw - 32px));padding:10px 14px 12px;border:3px solid var(--papel);background:var(--tinta);color:var(--papel);display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center}#dupla[hidden]{display:none}
 #dupla b{font:700 19px/1.15 var(--letra);display:block}#dupla small{font-size:15px;line-height:1.3;display:block}#dupla i{width:30px;height:30px;display:grid;place-items:center;transition:opacity .2s}#dupla i svg{width:30px;height:30px}#dupla button{font:700 17px/1 var(--letra);min-height:44px;padding:5px 14px 0;border:2px solid var(--papel);background:var(--tinta);color:var(--papel)}#dupla button:hover:enabled,#dupla .sim{background:var(--azul)}#dupla button:disabled{opacity:.6}
-#dupla .mira{grid-column:1/-1;height:12px;border:2px solid var(--papel);margin-top:4px}#dupla .mira span{display:block;height:100%;width:0;background:var(--amar)}#dupla .esc{grid-column:1/-1;display:grid;gap:8px}#dupla .esc button{padding:9px 14px 7px;text-align:left}#dupla .esc small{font:400 15px/1.3 Rubik,sans-serif;margin-top:3px}
+#dupla .mira{grid-column:1/-1;height:12px;border:2px solid var(--papel);margin-top:4px}#dupla .mira span{display:block;height:100%;width:0;background:var(--amar)}#dupla .esc{grid-column:1/-1;display:grid;gap:8px}#dupla .esc button{padding:9px 14px 7px;text-align:left}#dupla .esc .ico{float:left;width:30px;height:30px;margin:1px 12px 0 0;color:var(--amar)}#dupla .esc [data-d=nada]{line-height:30px}#dupla .esc small{font:400 15px/1.3 Rubik,sans-serif;margin-top:3px}
 body:has(#praca:not([hidden])) #dupla,body:has(#abertura:not(.foi)) #dupla{display:none}@media(pointer:coarse){#dupla{bottom:228px}}@media(pointer:coarse) and (max-width:560px){#dupla:not(:has(.esc)){top:92px;bottom:auto}}@media(pointer:coarse) and (max-width:900px){body:has(.folha:not([hidden],dialog)) #dupla{display:none}}
 @media(max-height:480px){#dupla{padding:6px 10px 8px}#dupla small{font-size:13px}#dupla b{font-size:16px}#dupla button{min-height:38px}body:has(.folha:not([hidden],dialog)) #dupla{display:none}}@media(max-height:480px) and (pointer:coarse){#dupla{bottom:10px;width:min(360px,calc(100vw - 330px))}}</style>`);
   const cx = document.createElement('div'); cx.id = 'dupla'; cx.hidden = true; document.body.append(cx); const $q = s => cx.querySelector(s); let menu = false, dito = '';
@@ -41,7 +42,7 @@ body:has(#praca:not([hidden])) #dupla,body:has(#abertura:not(.foi)) #dupla{displ
   function escolher() { // P abre a pergunta; em barco sem proa livre vai direto para a linha
     if (on) { encerrar('O parceiro desceu. Boa pescaria'); return true; } if (menu) { fecharMenu(); return true; } if (!qual() || !vida.modo || vida.amarra || window.pausa) return false;
     const d = dono() && defeso(rel.ano), v = vedado(sim.b.x, sim.b.z), nao = v ? `Proibido aqui: menos de 200 m ${v.n}.` : d ? 'No defeso, de 15 de novembro a 15 de março, só linha ou caniço.' : '';
-    menu = true; cx.innerHTML = `<div class="esc" role="group" aria-label="Jeito de pescar"><button data-d="dupla" class="${nao ? '' : 'sim'}" ${nao ? 'disabled' : ''}>Em dupla, com tarrafa<small>${nao || 'Você rema e segura a canoa. O parceiro lança da proa.'}</small></button><button data-d="linha">Sozinho, na linha<small>Pare o barco e lance a linha de mão ou o caniço.</small></button><button data-d="nada">Agora não</button></div>`; cx.hidden = false; document.getElementById('pescar').hidden = true; $q('button:enabled').focus({ preventScroll: true }); return true;
+    menu = true; cx.innerHTML = `<div class="esc" role="group" aria-label="Jeito de pescar"><button data-d="dupla" class="${nao ? '' : 'sim'}" ${nao ? 'disabled' : ''}>${ico('tarrafa')}Em dupla, na tarrafa<small>${nao || 'Você rema, o parceiro lança'}</small></button><button data-d="linha">${ico('linha')}Sozinho, na linha<small>De barco parado</small></button><button data-d="nada">${ico('voltar')}Agora não</button></div>`; cx.hidden = false; document.getElementById('pescar').hidden = true; $q('button:enabled').focus({ preventScroll: true }); return true;
   }
   function fecharMenu() { menu = false; cx.hidden = true; tela(); }
   cx.onclick = e => { const d = e.target.closest('[data-d]')?.dataset.d; if (!d) return; if (d === 'sai') return encerrar('O parceiro desceu. Boa pescaria'); fecharMenu(); if (d === 'dupla') comecar(); if (d === 'linha') window.pescaria.abrir(); };

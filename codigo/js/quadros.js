@@ -176,7 +176,7 @@ window.aoMarco = k => {
 // espera o barco terminar de encostar, a noite passar e o menu fechar; dois quadros nunca vêm colados
 setInterval(() => {
   if (caixa || !fila.length || performance.now() < livreEm) return; const v = campanha(); if (!v || v.V !== dono) { fila.length = 0; return; }
-  if (v.amarra && v.amarra.t < 1 || document.querySelector('#menu.aberto,#noite.foi,#abertura:not(.foi),#reparo,#almanaque')) return;
+  if (v.amarra && v.amarra.t < 1 || document.querySelector('#menu.aberto,#noite.foi,#abertura:not(.foi),#reparo,#almanaque,#livro')) return;
   const k = fila.shift(); v.V.s.quadros.push(k); v.salvar(); mostrar(k);
 }, 250);
 

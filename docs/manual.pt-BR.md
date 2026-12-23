@@ -8,7 +8,7 @@ Você começa com uma canoinha a remo e R$ 60. Leva gente, encomendas e carga en
 ribeirinhas, compra barcos maiores, constrói a sua base e vê as vilas crescerem com o que você leva.
 Não existe fim de jogo: você erra e continua.
 
-Esta é a versão **alpha 0.1.8**: o jogo está em teste, e os números deste manual podem mudar.
+Esta é a versão **alpha 0.1.9**: o jogo está em teste, e os números deste manual podem mudar.
 
 ## Índice
 
@@ -28,7 +28,8 @@ Esta é a versão **alpha 0.1.8**: o jogo está em teste, e os números deste ma
 
 ## 1. Começando
 
-Na entrada há dois modos:
+Na entrada há dois modos. Quando já existe uma partida, aparecem **Continuar** e **Novo jogo**, e em
+**Partidas** ficam as que você guardou.
 
 - **Começar a vida no rio** é a campanha, com dinheiro, desgaste, base e mapa coberto de névoa.
 - **Passeio livre** deixa tudo aberto, sem dinheiro nem desgaste. Os sete barcos ficam parados pelas
@@ -63,14 +64,38 @@ O relógio só anda no rio, quando você dorme, pega carona ou chama reboque. Pa
 | `N` | Ligar ou desligar o rádio de bordo |
 | `V` | Trocar a estação |
 | `J` | Festa a bordo |
-| `L` | Almanaque do rio |
-| `H` | Abrir o menu |
+| `L` | Livro do rio |
+| `H` | Abrir o menu das penas |
+| `Esc` | Voltar um nível |
 | `T` | Menu de testes |
 | `C` | Fixar a câmera |
 | `M` | Ligar ou cortar o som |
 | Mouse | Arrastar gira a câmera, a roda dá zoom |
 
 No toque, os botões aparecem na tela, e arrastar o dedo no rio gira a câmera. A bússola, no canto, abre o menu.
+
+### O menu das penas
+
+`H` ou a bússola abre cinco penas, e cada uma abre outras. O centro volta um passo. Algumas só aparecem
+quando servem, como Motor e Rádio.
+
+| Pena | O que tem dentro |
+| --- | --- |
+| Livro | Calendário, Bichos, Peixes, Barcos e Mata |
+| Viagem | Pedidos, Mapa, Medidor (velocidade e fundo) e Tempo |
+| Barco | Dirigir, Motor, Âncora e Pescar |
+| Som | Som, Volume, Música, Rádio e Estação |
+| Ajustes | Partidas, Opções, Câmera, Cheia (tela cheia) e Testes |
+
+![O menu das penas aberto](screenshots/menu.jpg)
+
+### O Livro do rio
+
+Abra pela pena Livro ou com `L`. O jogo para enquanto você lê. São cinco capítulos: o calendário, os quinze
+bichos, os peixes, os barcos e as plantas da mata, com modelos em 3D que giram quando você arrasta. O bicho
+que você vê de perto e o peixe que você pesca entram no livro.
+
+![O livro aberto nos bichos](screenshots/book.jpg)
 
 ## 3. Navegar
 
@@ -91,7 +116,7 @@ No toque, os botões aparecem na tela, e arrastar o dedo no rio gira a câmera. 
 - **Caminho.** Um ponto vermelho na bússola aponta o próximo destino, por água.
 - **Troncos.** Laçar um tronco à deriva e levar até um flutuante paga pela limpeza do canal.
 - **Caminhos guardados.** Terminada uma viagem, você pode guardar o caminho e dar um nome a ele, no
-  painel do lugar onde encostou. São até seis. Em Viagem, toque em Seguir: a bússola aponta por ele, nos
+  painel do lugar onde encostou. São até seis. Em Viagem, Pedidos, toque em Seguir: a bússola aponta por ele, nos
   dois sentidos, e ele aparece em amarelo no mapa. O jogo avisa quando a água está mais baixa que naquele dia.
 - **Reboque.** Custa R$ 15 mais 3% do seu dinheiro, até R$ 150. Na montaria também há carona até o porto, por R$ 8.
 
@@ -130,7 +155,7 @@ entregar. A vila paga R$ 60, a confiança sobe e a água fica limpa por seis dia
 **Pedidos da época.** Na seca, o Sítio, o Lago e a Roça Velha pedem rancho e gasolina. Na cheia, as vilas
 pedem madeira para as passarelas. Quem pede é a vila que já conhece você.
 
-Há no máximo dois pedidos abertos no rio inteiro. Veja em Vila, em Mercado ou em Viagem.
+Há no máximo dois pedidos abertos no rio inteiro. Veja em Vila, em Mercado ou em Viagem, Pedidos.
 
 ## 5. Tempo, fases do rio e festas
 
@@ -144,11 +169,11 @@ Uma hora do rio passa em um minuto. O ano tem dez dias, e a campanha começa em 
 | Cheia | O rio entra na mata e os atalhos abrem |
 
 **Anos diferentes.** O primeiro ano é comum. Depois, cada seca pode ser leve, comum ou forte, e cada cheia,
-pequena, comum ou grande. O almanaque diz como vem a próxima. Com o rio baixo, os barcos grandes não
+pequena, comum ou grande. O calendário do livro diz como vem a próxima. Com o rio baixo, os barcos grandes não
 recebem viagem para onde não passam.
 
 **O ano que passou.** Na primeira parada depois da virada do ano, uma tela conta o que você fez. Ela fica
-no almanaque até a virada seguinte.
+no calendário do livro até a virada seguinte.
 
 No sábado, até o meio-dia, a feira do porto paga mais pela colheita. No domingo há mais gente viajando, mas não há frete.
 
@@ -162,7 +187,7 @@ No sábado, até o meio-dia, a feira do porto paga mais pela colheita. No doming
 
 No São Pedro, acompanhe a procissão de perto para ganhar a confiança de todas as vilas.
 
-![O almanaque do rio](screenshots/almanac.jpg)
+![O calendário no Livro do rio](screenshots/calendar.jpg)
 
 ## 6. Ganhar dinheiro
 
@@ -178,7 +203,7 @@ No São Pedro, acompanhe a procissão de perto para ganhar a confiança de todas
 
 Alguns passageiros precisam chegar a uma hora certa: a consulta às 10h, a aula às 7h ou a reza da festa
 às 17h. Na hora, a pessoa paga 40% a mais. Com até duas horas de atraso, paga o normal. Depois disso, paga
-60%. Em Viagem você vê quantas horas faltam.
+60%. Em Viagem, Pedidos, você vê quantas horas faltam.
 
 ### Turistas e cientistas
 
@@ -189,7 +214,7 @@ grupo por vez.
 - **Cientistas** vão a pontos afastados, marcados por uma boia. Pare o barco sem motor a até 24 m dela e
   espere o trabalho acabar. Batida estraga a medida e diminui o pagamento.
 
-O **caderno de bichos**, no calendário, guarda os quinze bichos que você viu de perto, com ou sem visitantes.
+O **Livro do rio** guarda os quinze bichos que você viu de perto, com ou sem visitantes.
 
 ### Contratos fixos
 
@@ -294,26 +319,35 @@ gelo a bordo.
 ### Rádio e festa a bordo
 
 O batelão, o barco de linha, o recreio e a balsa têm rádio com seis estações: tecnobrega, brega, beiradão,
-forró, toada de boi e carimbó. Use a aba Barco ou as teclas `N` e `V`.
+forró, toada de boi e carimbó. Use a pena Som ou as teclas `N` e `V`.
 
 No recreio e no barco de linha, `J` começa uma festa. Na campanha, ela pede pelo menos quatro passageiros e
 nenhum paciente a bordo. Quem dançou paga 10% a mais, e os bichos se afastam do barulho.
 
 ## 11. Jogo salvo e instalado
 
-O progresso fica guardado no navegador em que você joga. Ele não passa de um aparelho para outro, e
-limpar os dados do navegador apaga o jogo salvo.
+A partida de agora se salva sozinha, no navegador em que você joga. Limpar os dados do navegador apaga tudo,
+também as partidas guardadas.
+
+**Partidas.** Na entrada, ou na pena Ajustes, há três lugares para guardar outras partidas, com **Salvar**,
+**Carregar** e **Apagar**. Apagar não tem volta. Em **Novo jogo** ou ao carregar, o jogo pergunta antes se você
+quer guardar a partida de agora.
+
+**De um aparelho para outro.** Em Partidas, toque em **Copiar**, leve o texto e cole em **Trazer** no outro.
+
+![As partidas guardadas](screenshots/saves.jpg)
 
 **Instalar.** Abra o [link do jogo](https://gamestudio42.com.br/wakalaki/) e toque em **Instalar**. O WAKALAKI
 ganha um ícone no computador, no tablet ou no celular, abre em tela inteira e funciona sem internet. No
 iPhone, no iPad e no Safari do Mac, o botão mostra os passos. Neles, o ícone guarda uma partida separada: use
 **Copiar partida** no Safari e **Trazer partida** no ícone para levar a sua.
 
-Quando sai uma versão nova, ela entra na próxima vez que você abrir o jogo com internet.
+Quando sai uma versão nova, deixe o jogo aberto com internet por cerca de um minuto. Quando aparecer
+**Atualizar** na entrada, toque nele. A partida continua.
 
 ## 12. Jogo lento?
 
-O bom é perto de 60 fps. Em **Configurações**, o botão **Jogo lento?** mostra os fps, a placa de vídeo
+O bom é perto de 60 fps. Na pena **Ajustes**, em **Opções**, o botão **Jogo lento?** mostra os fps, a placa de vídeo
 em uso e este mesmo passo a passo. Se o jogo ficar lento por uns segundos, ele também avisa sozinho.
 
 **Se o computador tem placa NVIDIA ou AMD.** Muitos notebooks têm duas placas, e o navegador pode estar
@@ -335,15 +369,15 @@ Isso gasta mais bateria. Para desfazer, volte a opção para **Default** (ou Pad
 **Se não mudou.** No Windows, abra Configurações, Sistema, Tela, Elementos gráficos. Escolha o navegador,
 marque Alto desempenho e salve. Depois feche todas as janelas do navegador e abra de novo.
 
-**Se só tem a placa que vem no processador.** Em **Configurações**, baixe a **Qualidade** para Média ou
+**Se só tem a placa que vem no processador.** Em **Ajustes**, **Opções**, baixe a **Qualidade** para Média ou
 Baixa. Nessas placas o jogo já começa em Média, se você nunca escolheu a qualidade.
 
 Também ajuda fechar outras abas e programas e ligar o notebook na tomada.
 
 ## 13. Relatar um problema
 
-O jogo é uma versão alpha, e o seu relato ajuda a melhorar. Em **Configurações**, toque em **Relatar
-problema** e escolha como enviar. Conte o que aconteceu, o que você estava fazendo e, se puder, junte uma imagem.
+O jogo é uma versão alpha, e o seu relato ajuda a melhorar. Em **Ajustes**, **Opções**, toque em
+**Relatar problema** e escolha como enviar. Conte o que aconteceu, o que você estava fazendo e, se puder, junte uma imagem.
 
 Também dá para relatar [direto no GitHub](https://github.com/gamestudio42/wakalaki/issues/new/choose), com
 uma conta gratuita. No GitHub o relato fica público: não escreva e-mail, telefone nem senha.

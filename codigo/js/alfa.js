@@ -1,7 +1,11 @@
 // Versão do jogo, novidades para quem joga e o relatório de problema. Nada sai daqui sozinho: a pessoa lê, e só ela envia.
-export const VERSAO = '0.1.8-alpha', NOME = 'Versão alpha 0.1.8';
+export const VERSAO = '0.1.9-alpha', NOME = 'Versão alpha 0.1.9';
 const PROBLEMAS = 'https://github.com/gamestudio42/wakalaki/issues/new', ZAP = 'https://wa.me/5516999630750'; // o contato só aparece no botão, nunca escrito na tela
 export const NOVIDADES = [
+  ['Telas novas', 'Menos texto e mais desenhos nas vilas, na base, na pescaria, nas opções e nos botões de toque. A explicação comprida abre no ponto de interrogação.'],
+  ['Livro do rio', 'Calendário, bichos, peixes, barcos e plantas em um livro só, com modelos em 3D. Abra pela pena Livro ou pela tecla L.'],
+  ['Menu das penas', 'Cada pena do menu abre outras penas: Livro, Viagem, Barco, Som e Ajustes.'],
+  ['Três lugares para guardar partidas', 'A partida continua se salvando sozinha, e agora dá para guardar outras três, carregar, apagar e começar um jogo novo. Fica na entrada e na pena Ajustes, em Partidas.'],
   ['Água mais limpa', 'No rio aberto, a correnteza agora só traz o que cai da mata, e em menor quantidade. Garrafa, tábua e tambor ficaram só na frente das vilas, uma coisa ou outra.'],
   ['Limpeza da beira', 'De vez em quando, uma vila chama para limpar a frente dela. Passe devagar rente ao que está boiando, a tripulação recolhe, e você encosta para entregar. A água fica limpa por uns dias.'],
   ['Carga perdida', 'Às vezes, uma encomenda que caiu de outro barco passa boiando, com uma bandeirola vermelha. Recolha e leve de volta ao dono, que paga pelo favor.'],
@@ -10,7 +14,7 @@ export const NOVIDADES = [
   ['Motor suspenso', 'Na rabeta e na voadeira, Z levanta o motor para passar no raso. Abaixado e desligado, ele ainda governa um pouco, mas pega no fundo. Suspenso, o barco só vai no remo, na vara e na correnteza.'],
   ['Leme sem motor', 'Batelão, barco de linha, recreio e balsa têm leme de verdade: com o motor parado, ele vira o barco enquanto houver água passando.'],
   ['Âncora e poita', 'X segura o barco em qualquer ponto do rio. O cabo afrouxa e estica, e o barco gira com a correnteza. X de novo recolhe.'],
-  ['Rádio de bordo', 'O batelão, o barco de linha, o recreio e a balsa têm rádio: tecnobrega, brega, beiradão, forró, toada de boi e carimbó. Fica na folha Barco, ou nas teclas N e V.'],
+  ['Rádio de bordo', 'O batelão, o barco de linha, o recreio e a balsa têm rádio: tecnobrega, brega, beiradão, forró, toada de boi e carimbó. Fica na pena Som, ou nas teclas N e V.'],
   ['Festa a bordo', 'No recreio e no barco de linha, com pelo menos quatro passageiros, dá para fazer festa. A turma dança, chega contente e paga um pouco mais. Os bichos se afastam do barulho, e com paciente a bordo não tem festa. Tecla J.'],
   ['Radinho nas vilas', 'De vez em quando, um radinho de pilha toca numa casa quando você passa.'],
   ['A trilha escuta o rio', 'A música abre quando o barco desliza, fica calma na deriva comprida e se cala quando é hora de ouvir. Entrou uma música nova, À toa.'],
@@ -19,7 +23,7 @@ export const NOVIDADES = [
   ['Um rio mais vivo', 'Galhos com folha, palmas e cocos descem a correnteza e saem do caminho do casco. As árvores balançam e soltam frutas, que os peixes vêm comer. Na seca, o barranco pode desabar e levantar onda. A meninada pula do flutuante e empina pipa.'],
   ['Fumaça nova', 'A fumaça do motor e dos fogões agora é feita de pedaços facetados, que giram, crescem e se partem. A cor continua mostrando como está o motor.'],
   ['Visitantes no rio', 'Leve turistas para ver os bichos, devagar, e cientistas a lugares afastados, onde é preciso parar o barco e esperar. Quem já é conhecido no porto e em Barra Grande recebe os convites.'],
-  ['Caderno de bichos', 'No calendário, um caderno guarda cada bicho que você viu de perto. São quinze.'],
+  ['Caderno de bichos', 'O Livro do rio guarda cada bicho que você viu de perto. São quinze.'],
   ['O jogo vira aplicativo', 'Em gamestudio42.com.br/wakalaki, toque em Instalar: o WAKALAKI ganha um ícone no computador, no tablet ou no celular, abre em tela inteira e funciona sem internet.'],
   ['Cordas, boias e redes', 'O cabo do reboque afrouxa, boia e estica de verdade, e arrebenta se você insistir com o tronco enganchado. Boias, malhadeiras, pescadores, troncos e barcos amarrados sentem o empurrão uns dos outros.'],
   ['Um rio sem fim', 'A campanha não acaba mais. As vilas chamam para mutirões, fazem pedidos na seca e na cheia, e cada ano o rio vem diferente. No fim do ano, você vê o que fez.'],
@@ -35,7 +39,7 @@ export function navegador(ua = navigator.userAgent) {
   const s = /android/i.test(ua) ? 'Android' : /iphone|ipad/i.test(ua) ? 'iOS' : /windows/i.test(ua) ? 'Windows' : /mac os/i.test(ua) ? 'macOS' : /linux|cros/i.test(ua) ? 'Linux' : 'outro sistema'; return `${n ? n.join(' ') : 'outro navegador'}, ${s}`;
 }
 const corpo = (conta, dados, m = '') => `${m}O que aconteceu${m}\n${conta.trim() || '(conte aqui)'}\n\n${m}Dados do jogo${m}\n${dados.map(([k, v]) => `- ${k}: ${v}`).join('\n')}\n`;
-export const endereco = (conta, dados) => { const t = conta.trim().split('\n')[0].slice(0, 60); return `${PROBLEMAS}?title=${encodeURIComponent(`[alpha 0.1.6] ${t}`.trim())}&body=${encodeURIComponent(corpo(conta, dados, '**'))}`; };
+export const endereco = (conta, dados) => { const t = conta.trim().split('\n')[0].slice(0, 60); return `${PROBLEMAS}?title=${encodeURIComponent(`[alpha ${VERSAO.split('-')[0]}] ${t}`.trim())}&body=${encodeURIComponent(corpo(conta, dados, '**'))}`; };
 export const zap = (conta, dados) => `${ZAP}?text=${encodeURIComponent(`WAKALAKI, problema na ${NOME.toLowerCase()}\n\n${corpo(conta, dados)}`)}`;
 
 export function criarAlfa(dadosDoJogo) {
