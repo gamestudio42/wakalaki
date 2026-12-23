@@ -15,23 +15,23 @@ function pena(id, a, r, L, W, [base, faixa, ponta], hoje) { // de pé, da base (
   const ch = (p, q, c) => `<path d="M${-W} ${f(-L * p + d)}L0 ${f(-L * p)} ${W} ${f(-L * p + d)}V${f(-L * q + d)}L0 ${f(-L * q)} ${-W} ${f(-L * q + d)}Z" fill="${c}"/>`;
   const [x, y] = em(r, a); return `<g transform="translate(${x} ${y}) rotate(${f(a * 360 / TAU)})"><clipPath id="${id}"><path d="${v}"/></clipPath><g clip-path="url(#${id})"><path d="M${-W} 0V${-L}H${W}V0Z" fill="${base}"/>${ch(.36, .43, faixa)}${ch(.48, .52, faixa)}${ch(.62, 1.6, ponta)}</g><path d="M0 0V${f(-L * .6)}" stroke="${faixa}" stroke-width="3"/>${hoje ? `<path d="${v}" fill="none" stroke="${C.palha}" stroke-width="5"/><path d="${v}" fill="none" stroke="${C.verm}" stroke-width="1.5"/>` : ''}</g>`;
 }
-function roda(K, t, dias, vivo) {
-  const { relogio, FASES, nivelDe, SEMANA } = K, agora = relogio(t).ano; let b = '';
+function roda(K, t, dias, vivo, y = null) { // y: desenha um ano que já passou
+  const { relogio, FASES, nivelDe, SEMANA } = K, r = relogio(t), agora = r.ano, m0 = Math.floor(r.u * 2), real = a => { if (y !== null) return y + a; const v = Math.floor(r.u) + a; return Math.floor(v * 2) < m0 ? v + 1 : v; }; let b = '';
   // as quatro fases em volta, nos limites exatos do jogo
   let de = Object.values(FASES).pop().ate - 1; for (const k in FASES) {
     const ate = FASES[k].ate, a = giro(de), z = giro(ate), m = (a + z) / 2, baixo = Math.cos(m) < 0; b += `<path d="${arco(343, a + .012, z - .012)}" fill="none" stroke="${ANEL[k]}" stroke-width="16"/><path id="al-${k}" d="${arco(baixo ? 382 : 362, a, z, baixo)}" fill="none"/><text class="fase" dy="0"><textPath href="#al-${k}" startOffset="50%" text-anchor="middle">${FASES[k].n}</textPath></text>`; de = ate;
   }
   // a água no meio sobe e desce com o rio
-  const raio = u => 58 + (nivelDe(u) + .8) * 38, beira = q => { const p = []; for (let i = 0; i < 120; i++) { const u = i / 120; p.push(em(raio(u) * q + (i % 2 ? 2.5 : -2.5), giro(u)).join(' ')); } return `M${p.join('L')}Z`; };
+  const raio = u => 60 + (nivelDe(real(u)) + .9) * 34, beira = q => { const p = []; for (let i = 0; i < 120; i++) { const u = i / 120; p.push(em(raio(u) * q + (i % 2 ? 2.5 : -2.5), giro(u)).join(' ')); } return `M${p.join('L')}Z`; };
   b += `<path d="${beira(1)}" fill="${C.azul}" stroke="${C.palha}" stroke-width="3"/>` + [.82, .64, .46].map((q, i) => `<path d="${beira(q)}" fill="none" stroke="${i % 2 ? C.palha : C.claro}" stroke-width="${i % 2 ? 2 : 5}"/>`).join('') + [30, 20, 10].map((r, i) => `<path d="M${O - r} ${O}L${O} ${O - r} ${O + r} ${O} ${O} ${O + r}Z" fill="${[C.verm, C.tinta, C.amar][i]}"/>`).join('');
   // uma pena por dia, começando em hoje
   for (const d of [...dias].reverse()) {
     const a = giro(d.meio), hoje = vivo && d.i === 0; b += pena(`al-p${d.i}`, a, 148, 144, 44, COR[d.fase], hoje);
-    if (d.festa) { const [x, y] = em(246, a), r = 29; b += `<path d="M${x - r} ${y}L${x} ${y - r} ${x + r} ${y} ${x} ${y + r}Z" fill="${C.tinta}" stroke="${C.palha}" stroke-width="3"/><text class="num" x="${x}" y="${y + 10}">${d.num}</text>`; }
+    if (d.festa && y === null) { const [x, y] = em(246, a), r = 29; b += `<path d="M${x - r} ${y}L${x} ${y - r} ${x + r} ${y} ${x} ${y + r}Z" fill="${C.tinta}" stroke="${C.palha}" stroke-width="3"/><text class="num" x="${x}" y="${y + 10}">${d.num}</text>`; }
     if (vivo) { const [x, y] = em(313, a); b += `<text class="dia${d.sem === 6 ? ' feira' : ''}" x="${x}" y="${y + 6}">${SEMANA[d.sem].slice(0, 3)}</text>`; }
   }
   if (vivo) { const a = giro(agora), g = f(a * 360 / TAU), [x, y] = em(raio(agora) + 6, a); b += `<g transform="translate(${x} ${y}) rotate(${g})"><path d="M-46 -13L-30 1H30L46 -13 29 17H-29Z" fill="${C.verm}" stroke="${C.palha}" stroke-width="4"/><path d="M-9 -1L-11 -20 -5 -28H5L11 -20 9 -1Z" fill="${C.tinta}" stroke="${C.palha}" stroke-width="3"/><ellipse cy="-36" rx="7" ry="9" fill="${C.tinta}" stroke="${C.palha}" stroke-width="3"/></g>`; }
-  return `<svg viewBox="0 0 800 800" role="img" aria-label="Roda do ano do rio, com dez dias, quatro fases e cinco festas">${b}</svg>`;
+  return `<svg viewBox="0 0 800 800" role="img" aria-label="Roda do ano do rio, com dez dias${y === null ? ', quatro fases e cinco festas' : ' e quatro fases'}">${b}</svg>`;
 }
 
 // as oito noites que vêm; ao sul do equador a lua cresce pela esquerda
@@ -49,7 +49,7 @@ const ESTILO = `#almanaque{position:fixed;inset:0;z-index:8;overflow:auto;backgr
 #almanaque ol{list-style:none;margin:0;padding:0}#almanaque li{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;padding:6px 0;border-bottom:1px solid #6b4a2b}#almanaque li>i{grid-row:1/3;font:700 22px/1.2 var(--letra);color:var(--amar);text-align:center}
 #almanaque li b{font:700 19px/1.2 var(--letra)}#almanaque li small{font-size:15px;line-height:1.35;color:#e5d3ab}#almanaque li.hoje{background:var(--verm);border-color:var(--papel)}#almanaque li.hoje small,#almanaque li.hoje i{color:var(--papel)}
 #almanaque button{margin-top:16px;font:700 18px/1 var(--letra);padding:6px 26px 0;min-height:48px;border:3px solid var(--papel);background:var(--tinta);color:var(--papel)}#almanaque button:hover{background:var(--azul)}
-#almanaque .luas{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px}#almanaque .luas div{display:flex}#almanaque .luas svg{width:30px;height:30px}
+#almanaque .conta li{grid-template-columns:1fr}#almanaque .botoes{display:flex;flex-wrap:wrap;gap:0 12px}#almanaque .luas{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:10px}#almanaque .luas div{display:flex}#almanaque .luas svg{width:30px;height:30px}
 @keyframes al-abre{from{opacity:0}}
 @media(max-width:760px) and (orientation:portrait){#almanaque .miolo{grid-template-columns:1fr;align-items:start;padding-left:16px;padding-right:16px}#almanaque svg{max-height:none}#almanaque .dia{font-size:20px}#almanaque .fase{font-size:32px}#almanaque button{position:sticky;bottom:12px;width:100%;box-shadow:0 0 0 16px var(--tinta)}}
 @media(max-height:480px){#almanaque button{position:sticky;bottom:12px;width:100%;min-height:44px;box-shadow:0 0 0 12px var(--tinta)}#almanaque .miolo{align-items:start}#almanaque svg{position:sticky;top:20px}}`;
@@ -62,15 +62,26 @@ function abrir() {
   for (let i = 0; i < 10; i++) { const d = hoje + i, meio = K.relogio(d * K.DIA + 5).ano, festa = K.FESTAS[(d % 10 + 10) % 10]; dias.push({ i, meio, fase: K.faseDe(meio), sem: K.semanaDe(d * K.DIA + 5), festa, num: festa ? ++num : 0 }); }
   const falta = d => d.i ? `${maiuscula(K.quando(d.i))}, ${K.SEMANA[d.sem]}` : r.hora < 18 ? 'Hoje, a partir das 18h' : 'Hoje, agora';
   const feira = dias.find(d => d.sem === 6), folga = dias.find(d => d.sem === 0), semana = d => d.i ? K.quando(d.i) : 'hoje';
-  const topo = vivo ? `<h2 id="al-t">${maiuscula(K.SEMANA[K.semanaDe(t)])}, ${K.data(r.ano)}</h2><p>${K.FASES[r.fase].n}. ${K.FASES[r.fase].d} A canoa mostra onde você está no ano.</p>` : '<h2 id="al-t">O ano do rio</h2><p>No passeio livre o calendário não anda. Na campanha, cada pena é um dia, e a canoa mostra onde você está.</p>';
-  J.tec.clear(); window.pausa = true; volta = document.activeElement; caixa = document.createElement('div'); caixa.id = 'almanaque'; caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true'); caixa.setAttribute('aria-labelledby', 'al-t');
-  caixa.innerHTML = `<div class="miolo"><div>${roda(K, t, dias, vivo)}</div><div>${topo}<div class="faixa"></div><ol>${dias.filter(d => d.festa).map(d => `<li${vivo && !d.i ? ' class="hoje"' : ''}><i>${d.num}</i><b>${d.festa.n}</b><small>${vivo ? `${falta(d)}, ` : `${maiuscula(K.data(d.meio))}, `}${d.festa.em}. ${d.festa.d}</small></li>`).join('')}</ol>${vivo ? `<p style="margin-top:12px"><b>Feira no porto:</b> sábado, ${semana(feira)}. <b>Descanso:</b> domingo, ${semana(folga)}.</p>${K.luaDe && J.rel?.lua ? luas(K, t, J.rel.lua) : ''}` : '<p style="margin-top:12px">Todo sábado tem feira no porto, e domingo é dia de descanso.</p>'}<button>Voltar ao rio</button></div></div>`;
-  document.body.append(caixa); const b = caixa.querySelector('button'); b.onclick = fechar; b.focus({ preventScroll: true });
+  const topo = vivo ? `<h2 id="al-t">${maiuscula(K.SEMANA[K.semanaDe(t)])}, ${K.data(r.ano)}</h2><p>${K.FASES[r.fase].n}. ${K.FASES[r.fase].d} A canoa mostra onde você está no ano.</p><p style="margin-top:6px"><b>O rio:</b> ${prever(K, r.u)}</p>` : '<h2 id="al-t">O ano do rio</h2><p>No passeio livre o calendário não anda. Na campanha, cada pena é um dia, e a canoa mostra onde você está.</p>';
+  moldura(J);
+  caixa.innerHTML = `<div class="miolo"><div>${roda(K, t, dias, vivo)}</div><div>${topo}<div class="faixa"></div><ol>${dias.filter(d => d.festa).map(d => `<li${vivo && !d.i ? ' class="hoje"' : ''}><i>${d.num}</i><b>${d.festa.n}</b><small>${vivo ? `${falta(d)}, ` : `${maiuscula(K.data(d.meio))}, `}${d.festa.em}. ${d.festa.d}</small></li>`).join('')}</ol>${vivo ? `<p style="margin-top:12px"><b>Feira no porto:</b> sábado, ${semana(feira)}. <b>Descanso:</b> domingo, ${semana(folga)}.</p>${K.luaDe && J.rel?.lua ? luas(K, t, J.rel.lua) : ''}` : '<p style="margin-top:12px">Todo sábado tem feira no porto, e domingo é dia de descanso.</p>'}<div class="botoes"><button>Voltar ao rio</button>${vivo && J.vida.V.s.passado ? '<button class="passou">O ano que passou</button>' : ''}</div></div></div>`;
+  document.body.append(caixa); const b = caixa.querySelector('button'); b.onclick = fechar; b.focus({ preventScroll: true }); const p = caixa.querySelector('.passou'); if (p) p.onclick = () => { fechar(); passou(); };
 }
+const moldura = J => { J.tec.clear(); window.pausa = true; volta = document.activeElement; caixa = document.createElement('div'); caixa.id = 'almanaque'; caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true'); caixa.setAttribute('aria-labelledby', 'al-t'); };
+const prever = (K, u) => { const m = Math.floor(u * 2); return `este ano, ${K.comoVem(m)}. Depois vem ${K.comoVem(m + 1)}.`; }; // a cheia ou a seca de agora e a próxima
+// o ano que passou: o que você fez e como o rio foi. Abre sozinho na primeira parada depois da virada
+function passou() {
+  const J = window.jogo, K = J?.calendario, V = J?.vida.V, a = V?.s.passado; if (caixa || !a || J.vida.modo !== 'vida' || window.pausa || document.querySelector('#quadro,#reparo,#abertura:not(.foi)')) return false;
+  const n = v => Math.round(v || 0).toLocaleString('pt-BR'), um = (v, s, p) => `${n(v)} ${Math.round(v) === 1 ? s : p}`, L = window.jogo.lugares, vilas = Object.keys(a.vilas).sort((p, q) => a.vilas[q] - a.vilas[p]).map(l => L[l].n), dias = Array.from({ length: 10 }, (_, i) => { const meio = (i + .5) / 10; return { i, meio, fase: K.faseDe(meio) }; });
+  const linhas = [['Gente', a.gente ? um(a.gente, 'pessoa chegou', 'pessoas chegaram') + ' aonde precisava' : 'Ninguém viajou com você'], ['Carga', [a.sacas && um(a.sacas, 'saca entregue', 'sacas entregues'), a.encomendas && um(a.encomendas, 'encomenda', 'encomendas')].filter(Boolean).join(' e ') || 'Nenhuma saca vendida'], a.saude && ['Saúde', um(a.saude, 'viagem de saúde', 'viagens de saúde')], (a.obras || a.mutiroes || a.contratos) && ['Vilas', [a.obras && um(a.obras, 'obra pronta', 'obras prontas'), a.mutiroes && um(a.mutiroes, 'mutirão', 'mutirões'), a.contratos && um(a.contratos, 'contrato cumprido', 'contratos cumpridos')].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' e $1')], vilas.length && ['Quem viu você chegar', vilas.join(', ')], ['Dinheiro que entrou', 'R$ ' + n(a.ganho)]].filter(Boolean);
+  moldura(J); caixa.innerHTML = `<div class="miolo"><div>${roda(K, 0, dias, false, a.y)}</div><div><h2 id="al-t">O ano que passou</h2><p>${a.dias < 1 ? 'A conta começou no fim do ano.' : a.dias < 9 ? `Foram ${um(a.dias, 'dia', 'dias')} no rio.` : 'Um ano inteiro no rio.'} Teve ${a.dias < 6 ? '' : K.comoVem(a.y * 2) + ' e '}${K.comoVem(a.y * 2 + 1)}.</p><div class="faixa"></div><ol class="conta">${linhas.map(([t, v]) => `<li><b>${t}</b><small>${v}</small></li>`).join('')}</ol><p style="margin-top:12px"><b>No ano que começa:</b> ${K.comoVem(a.y * 2 + 2)} e ${K.comoVem(a.y * 2 + 3)}.</p><button>Seguir no rio</button></div></div>`;
+  document.body.append(caixa); const b = caixa.querySelector('button'); b.onclick = fechar; b.focus({ preventScroll: true }); return true;
+}
+window.anoQuePassou = passou;
 function fechar() { if (!caixa) return; caixa.remove(); caixa = null; window.pausa = false; (volta?.isConnected && volta !== document.body ? volta : document.getElementById('tela')).focus({ preventScroll: true }); }
 // L abre e fecha; com o calendário aberto nenhuma tecla chega ao barco
 addEventListener('keydown', e => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return; if (!caixa) { if (e.code === 'KeyL' && !e.repeat) abrir(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.type === 'text' || document.querySelector('dialog[open]')) return; if (!caixa) { if (e.code === 'KeyL' && !e.repeat) abrir(); return; }
   e.stopImmediatePropagation(); if (e.code === 'Tab') e.preventDefault(); if (['Escape', 'KeyL'].includes(e.code) && !e.repeat) { e.preventDefault(); fechar(); }
 }, true);
 document.getElementById('festa').insertAdjacentHTML('afterend', '<div class="fila"><button id="ver-almanaque">Ver o calendário</button></div>'); document.getElementById('ver-almanaque').onclick = abrir;

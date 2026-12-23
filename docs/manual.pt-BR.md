@@ -8,7 +8,7 @@ Você começa com uma canoinha a remo e R$ 60. Leva gente, encomendas e carga en
 ribeirinhas, compra barcos maiores, constrói a sua base e vê as vilas crescerem com o que você leva.
 Não existe fim de jogo: você erra e continua.
 
-Os números deste manual são os do protótipo 25 e podem mudar.
+Esta é a versão **alpha 0.1.0**: o jogo está em teste, e os números deste manual podem mudar.
 
 ## Índice
 
@@ -24,6 +24,7 @@ Os números deste manual são os do protótipo 25 e podem mudar.
 10. [Comida e disposição](#10-comida-e-disposição)
 11. [Jogo salvo](#11-jogo-salvo)
 12. [Jogo lento?](#12-jogo-lento)
+13. [Relatar um problema](#13-relatar-um-problema)
 
 ## 1. Começando
 
@@ -75,6 +76,9 @@ No toque, os botões aparecem na tela, e arrastar o dedo no rio gira a câmera. 
 - **Obstáculos.** Bancos de areia, pedras, troncos presos e à deriva, e aguapé, que enrola na hélice.
 - **Caminho.** Um ponto vermelho na bússola aponta o próximo destino, por água.
 - **Troncos.** Laçar um tronco à deriva e levar até um flutuante paga pela limpeza do canal.
+- **Caminhos guardados.** Terminada uma viagem, você pode guardar o caminho e dar um nome a ele, no
+  painel do lugar onde encostou. São até seis. Em Viagem, toque em Seguir: a bússola aponta por ele, nos
+  dois sentidos, e ele aparece em amarelo no mapa. O jogo avisa quando a água está mais baixa que naquele dia.
 - **Reboque.** Custa R$ 15 mais 3% do seu dinheiro, até R$ 150. Na montaria também há carona até o porto, por R$ 8.
 
 ![A voadeira na seca, entre praias](screenshots/river.jpg)
@@ -100,6 +104,16 @@ encontra mais gente esperando e preços um pouco melhores.
 **Vilas que crescem.** Cada vila faz uma obra por vez, como posto de saúde, escola ou casas novas.
 A obra pede certas cargas, e algumas pedem vacina ou remédio. Vila maior junta mais gente e compra mais.
 
+**Mutirões.** Quando as obras de uma vila acabam, ela passa a chamar para mutirões, como a merenda da
+escola, o conserto do trapiche ou a comida da festa. Cada um pede duas ou três cargas, e o que você vende
+na vila já conta. O prazo é de quatro dias do rio, ou até a noite da festa. Além do preço das sacas, há um
+prêmio de 20%, e a confiança sobe. Perder o prazo não tem castigo.
+
+**Pedidos da época.** Na seca, o Sítio, o Lago e a Roça Velha pedem rancho e gasolina. Na cheia, as vilas
+pedem madeira para as passarelas. Quem pede é a vila que já conhece você.
+
+Há no máximo dois pedidos abertos no rio inteiro. Veja em Vila, em Mercado ou em Viagem.
+
 ## 5. Tempo, fases do rio e festas
 
 Uma hora do rio passa em um minuto. O ano tem dez dias, e a campanha começa em uma sexta de julho.
@@ -110,6 +124,13 @@ Uma hora do rio passa em um minuto. O ano tem dez dias, e a campanha começa em 
 | Seca | Bancos à mostra; barco grande anda só no canal |
 | Enchente | O rio sobe, corre mais e traz troncos |
 | Cheia | O rio entra na mata e os atalhos abrem |
+
+**Anos diferentes.** O primeiro ano é comum. Depois, cada seca pode ser leve, comum ou forte, e cada cheia,
+pequena, comum ou grande. O almanaque diz como vem a próxima. Com o rio baixo, os barcos grandes não
+recebem viagem para onde não passam.
+
+**O ano que passou.** Na primeira parada depois da virada do ano, uma tela conta o que você fez. Ela fica
+no almanaque até a virada seguinte.
 
 No sábado, até o meio-dia, a feira do porto paga mais pela colheita. No domingo há mais gente viajando, mas não há frete.
 
@@ -132,6 +153,21 @@ No São Pedro, acompanhe a procissão de perto para ganhar a confiança de todas
 - **Frete** é carga grande de outra pessoa, do batelão para cima.
 - **Carga própria** você compra em um lugar e vende em outro. Vender muito de uma vez derruba o preço, que volta com o tempo.
 - **Saúde** é serviço público: a secretaria paga a passagem. A caixa de vacinas precisa chegar fria.
+
+### Hora marcada
+
+Alguns passageiros precisam chegar a uma hora certa: a consulta às 10h, a aula às 7h ou a reza da festa
+às 17h. Na hora, a pessoa paga 40% a mais. Com até duas horas de atraso, paga o normal. Depois disso, paga
+60%. Em Viagem você vê quantas horas faltam.
+
+### Contratos fixos
+
+Uma vila que confia em você pode propor uma entrega regular: a mesma carga, a cada dois dias do rio, três
+vezes. A saca sai 15% acima do preço normal, e no fim há um prêmio de 15% do total se nada faltou. Uma
+falta tira o prêmio e baixa a confiança. Duas encerram o contrato, sem multa. Dá para ter dois contratos ao
+mesmo tempo, e os pilotos também entregam. A montaria não recebe proposta.
+
+### Cargas
 
 | Carga | Onde se compra | Cuidado |
 | --- | --- | --- |
@@ -159,6 +195,20 @@ No São Pedro, acompanhe a procissão de perto para ganhar a confiança de todas
 O empurrador com balsa, de 34 m, só existe no passeio livre. Barcos se compram em Porto Barranco.
 Os que você não usa ficam lá, ou na sua base quando o trapiche estiver pronto. Carga pesa: o casco
 afunda mais e responde mais devagar.
+
+### Melhorias
+
+Cada barco recebe as suas, na aba Barco, em Porto Barranco ou em Barra Grande. Elas ficam no barco para sempre.
+
+| Melhoria | O que faz | Em troca | Preço |
+| --- | --- | --- | --- |
+| Motor mais forte | 15% mais força | Bebe 20% mais | 24% do barco, mínimo R$ 90 |
+| Tanque maior | 50% mais litros | | 15% do barco, mínimo R$ 60 |
+| Casco reforçado | Batida gasta a metade | Cabem 7% menos sacas | 20% do barco, mínimo R$ 50 |
+| Bancos com almofada | Passageiro se assusta menos e paga 10% mais | | 16% do barco, mínimo R$ 40 |
+| Rádio e holofote | Reboque pela metade do preço e mais luz à noite | | 14% do barco, mínimo R$ 60 |
+
+A montaria, que não tem motor, só recebe casco e almofada.
 
 ## 8. Desgaste e conserto
 
@@ -232,3 +282,11 @@ marque Alto desempenho e salve. Depois feche todas as janelas do navegador e abr
 Baixa. Nessas placas o jogo já começa em Média, se você nunca escolheu a qualidade.
 
 Também ajuda fechar outras abas e programas e ligar o notebook na tomada.
+
+## 13. Relatar um problema
+
+O jogo é uma versão alpha, e o seu relato ajuda a melhorar. Em **Configurações**, toque em **Relatar
+problema** e escolha como enviar. Conte o que aconteceu, o que você estava fazendo e, se puder, junte uma imagem.
+
+Também dá para relatar [direto no GitHub](https://github.com/gamestudio42/wakalaki/issues/new/choose), com
+uma conta gratuita. No GitHub o relato fica público: não escreva e-mail, telefone nem senha.

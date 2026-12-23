@@ -24,8 +24,9 @@
   <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
 </p>
 
-> **Prototype 25.** The campaign and the free ride are both open, on 4 km of river with seven
-> places. Prices and balance are still being tested.
+> **Alpha 0.1.0.** The first public alpha: the campaign, now without an end, and the free ride are
+> both open, on 4 km of river with seven places. Prices and balance are still being tested, and
+> things may change or break.
 
 ## Manual
 
@@ -72,7 +73,14 @@ The river almanac: seasons, festivals, market day and the moon.
 - **The river is the protagonist.** Current, depth, sandbanks, rocks and drifting logs. The
   level rises and falls with the season, and the same trip is never quite the same.
 - **Boats with a temper.** Seven of them, from a 4.7 m paddle canoe to a 34 m push barge.
-- **Villages that grow.** What you deliver becomes a school, a health post, new houses.
+- **Villages that grow.** What you deliver becomes a school, a health post, new houses. After
+  that come the mutirões, community work days that never run out.
+- **No two years alike.** Weak, common or strong floods and droughts, seasonal requests, and a
+  look back at the year that passed.
+- **Your word counts.** Standing contracts with villages that trust you, and passengers who must
+  arrive on time.
+- **Your boat, your way.** Fit a stronger engine, a bigger tank, a tougher hull, cushions or a
+  searchlight, and save the routes you like for the compass to follow.
 - **Everything moves.** Herons, macaws, dolphins, caimans, children, smoke and lanterns. No
   animal is hunted and none attacks you.
 - **No game over.** You make mistakes and carry on.
@@ -109,6 +117,12 @@ NVIDIA or AMD card in Chrome on Windows:
 It uses more battery; set it back to **Default** to undo. With only an integrated card, lower
 **Qualidade** to Média or Baixa. The full steps are in the
 [manual](docs/manual.pt-BR.md#12-jogo-lento) (Portuguese).
+
+## Report a problem
+
+This is an alpha, so reports help a lot. In the game, open **Configurações** and press **Relatar
+problema**, or [open an issue here](https://github.com/gamestudio42/wakalaki/issues/new/choose), in
+Portuguese or English. An issue needs a free GitHub account and is public: leave out personal details.
 
 ## Develop
 

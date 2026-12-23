@@ -7,12 +7,18 @@ export const FASES = {
   enchente: { n: 'Enchente', ate: 1.12, d: 'O rio sobe, corre mais e traz troncos.', chega: 'A enchente começou: olho nos troncos' },
   cheia: { n: 'Cheia', ate: 1.37, d: 'O rio entra na mata e os atalhos abrem.', chega: 'A cheia chegou: os atalhos abriram' },
 };
-export function relogio(t, maisHoras = 0, maisAno = 0) { // o jogo novo começa às 7 da manhã, em julho
-  const x = v => v - Math.floor(v), ano = x(.525 + t / ANO + maisAno); return { hora: x((7 + t + maisHoras) / 24) * 24, ano, fase: faseDe(ano) };
+export function relogio(t, maisHoras = 0, maisAno = 0) { // o jogo novo começa às 7 da manhã, em julho. u conta os anos sem voltar a zero
+  const x = v => v - Math.floor(v), u = .525 + t / ANO + maisAno, ano = x(u); return { hora: x((7 + t + maisHoras) / 24) * 24, ano, u, fase: faseDe(ano) };
 }
 export function faseDe(ano) { const a = ano < .37 ? ano + 1 : ano; for (const k in FASES) if (a < FASES[k].ate) return k; return 'vazante'; }
+// Cada ano o rio é um pouco diferente: a cheia (metades pares de u) e a seca (ímpares) vêm fracas, comuns ou fortes. O primeiro ano é sempre comum
+export function forcaDe(m) { if (m < 3) return 0; const q = Math.sin(m * 127.1 + 3.7) * 43758.5453, r = q - Math.floor(q); return r < .33 ? -1 : r < .6 ? 0 : 1; }
+const ALTURA = { cheia: [.8, 1.1, 1.3], seca: [.8, 1.1, 1.2] }; // com seca mais funda que -0,9 m, a rabeta carregada não chega à Roça Velha
 // pico no começo de abril e fundo no começo de outubro, em degraus de 10 cm
-export const nivelDe = ano => Math.round((.3 + 1.1 * Math.cos((ano - .25) * Math.PI * 2)) * 10) / 10;
+export function nivelDe(u) { const m = Math.floor(u * 2), c = Math.cos((u - .25) * Math.PI * 2); return Math.round((.3 + ALTURA[m & 1 ? 'seca' : 'cheia'][forcaDe(m) + 1] * c) * 10) / 10; }
+export const DIZER = { cheia: ['cheia pequena', 'cheia comum', 'cheia grande'], seca: ['seca leve', 'seca comum', 'seca forte'] };
+export const comoVem = m => DIZER[m & 1 ? 'seca' : 'cheia'][forcaDe(m) + 1];
+export function chegada(fase, u) { const m = Math.floor(u * 2), f = fase === 'enchente' ? m + (m & 1) : fase === 'vazante' ? m + (m & 1 ^ 1) : 0; return FASES[fase].chega + (f && forcaDe(f) ? `. Vem ${comoVem(f)} por aí` : ''); }
 export function data(ano) { const m = ano * 12, k = m % 1; return `${k < .34 ? 'começo' : k < .67 ? 'meados' : 'fim'} de ${MESES[m | 0]}`; }
 export const horas = h => `${h | 0}h${String(Math.floor(h % 1 * 6) * 10).padStart(2, '0')}`;
 export function ateAmanhecer(t) { let f = 6 - relogio(t).hora; if (f < 4) f += 24; return f; } // horas de sono, pelo menos uma boa madorna

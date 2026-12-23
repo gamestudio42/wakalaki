@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { Obra } from './estaleiro.js';
 import { VILA, LARG, NOVAS, VAGA } from './vilas.js';
-import { FROTA } from './frota.js';
+import { FROTA, meiaBoca } from './frota.js';
 import { construir } from './estaleiro.js';
 import { pintar, juntar, mat, matMata } from './mata.js';
 import { rng } from './rio.js';
@@ -166,6 +166,23 @@ function crescer(id, o, t, y, chao, tem, faz) {
   }
 }
 
+// o que o mutirão deixa à mostra por uns dias: um largo de tábua nova na beira, com a mesa posta, a madeira ou o motor de luz
+function mutirao(id, o, t, y, chao, arte) {
+  const x0 = id === 'lago' ? 4.6 : 6.1, x = t * (x0 + 1.45), z = 5.6, NOVA = ['#e2bd7c', '#d8b06c', '#ecca8e'], CORES = ['#d8342b', '#f0c23b', '#2f78c8', '#fbf8ef', '#2f9a5b'];
+  for (let i = 0; i < 11; i++) o.caixa(2.9, .11, .47, NOVA[i % 3], x, y + .02, z - 2.5 + i * .5); for (const a of [-1.35, 1.35]) for (const b of [-2.6, 0, 2.6]) { const c = chao(x + a, z + b), alto = b ? 3 : 0; o.poste(.09, y + alto - c + .3, PAU, x + a, c - .3, z + b); }
+  const fio = (a, b, luz) => { const n = luz ? 6 : 9, p = q => [a[0] + (b[0] - a[0]) * q, a[1] - Math.sin(Math.PI * q) * .45, a[2] + (b[2] - a[2]) * q]; for (let i = 0; i < n; i++) { const u = p(i / n), w = p((i + 1) / n), m = p((i + .5) / n); o.barra(u, w, .02, '#4a3a2a'); luz ? o.geo(new T.IcosahedronGeometry(.13, 0), '#ffe08a', m[0], m[1] - .15, m[2]) : o.geo(new T.ConeGeometry(.19, .42, 4).scale(a[0] === b[0] ? .15 : 1, -1, a[0] === b[0] ? 1 : .15), CORES[i % 5], m[0], m[1] - .22, m[2]); } };
+  const A = y + 3, L = arte === 'luz'; for (const a of [-1.35, 1.35]) fio([x + a, A, z - 2.6], [x + a, A, z + 2.6], L); for (const b of [-2.6, 2.6]) fio([x - 1.35, A, z + b], [x + 1.35, A, z + b], L);
+  if (arte === 'mesa') { // mesa comprida, panelas, cuias e gente dos dois lados
+    o.caixa(.95, .07, 3.8, '#fbf8ef', x, y + .82, z).caixa(.1, .8, .1, PAU, x, y + .42, z - 1.5).caixa(.1, .8, .1, PAU, x, y + .42, z + 1.5); for (let i = 0; i < 3; i++) o.geo(new T.CylinderGeometry(.24, .2, .24, 9), ['#8b9699', '#2c2c2c', '#b5573a'][i], x, y + .98, z - 1.2 + i * 1.2).geo(new T.CylinderGeometry(.2, .2, .03, 9), ['#f0dc9e', '#c9702e', '#e8d8a0'][i], x, y + 1.1, z - 1.2 + i * 1.2);
+    for (let i = 0; i < 6; i++) o.geo(new T.CylinderGeometry(.12, .06, .07, 7), i % 2 ? '#6d4a28' : '#e8e2d2', x + (i % 2 ? .32 : -.32), y + .89, z - 1.55 + i * .62); for (let i = 0; i < 6; i++) Obra.prototype.gente.call(o, x + (i % 2 ? .85 : -.85), y + .07, z - 1.7 + i * .66, i * 3 + (id.length), false, i % 2 ? -Math.PI / 2 : Math.PI / 2);
+  } else if (arte === 'madeira') { // pilha de tábuas, cavalete com serrote e quem veio ajudar
+    for (let i = 0; i < 9; i++) o.caixa(.24, .09, 3, NOVA[i % 3], x - t * .85 + (i % 3 - 1) * .27, y + .14 + (i / 3 | 0) * .1, z + .6); for (const b of [-1.9, -.7]) o.barra([x + t * .2, y + .07, z + b], [x + t * .5, y + .8, z + b], .05, PAU).barra([x + t * .8, y + .07, z + b], [x + t * .5, y + .8, z + b], .05, PAU); o.caixa(.26, .08, 2.4, '#f0d49a', x + t * .5, y + .86, z - 1.2).caixa(.05, .2, .7, '#9aa4a6', x + t * .5, y + 1, z - .5).caixa(.08, .16, .2, '#c5301f', x + t * .5, y + 1.02, z - .1);
+    o.gente(x + t * 1.05, y + .07, z - .6, 2, false).gente(x - t * .1, y + .07, z - 1.4, 7, false).gente(x + t * .6, y + .07, z + 1.2, 5, false).gente(x + t * .3, y + .07, z + 2, 3, false);
+  } else { // gerador, tambor de gasolina e a roda de conversa
+    o.caixa(1.1, .7, .75, '#c5301f', x - t * .7, y + .5, z - 1.7).caixa(.5, .3, .5, '#3a4146', x - t * .7, y + 1, z - 1.7).geo(new T.CylinderGeometry(.06, .06, .8, 6), '#6b6660', x - t * 1.1, y + 1.2, z - 1.9).geo(new T.CylinderGeometry(.28, .28, .8, 9), '#2f62c4', x + t * .5, y + .47, z - 1.9); for (let i = 0; i < 5; i++) { const g = i * 1.2; o.caixa(.4, .3, .4, '#8d6a42', x + Math.sin(g) * .95, y + .22, z + .8 + Math.cos(g) * 1.1); Obra.prototype.gente.call(o, x + Math.sin(g) * .95, y + .37, z + .8 + Math.cos(g) * 1.1, i * 2 + 1, true, g + Math.PI); }
+  }
+}
+
 // a base do jogador: cada obra comprada aparece no terreno
 function telheiro(o, x, y, z, W, D, cores, chao, alt = 2.4) { for (const dx of [-W / 2, W / 2]) for (const dz of [-D / 2, D / 2]) { const c = chao(x + dx, z + dz); o.poste(.09, y + alt - c, PAU, x + dx, c, z + dz); } const n = Math.round(D / .55), L = W / 2 + .5; for (const l of [-1, 1]) for (let i = 0; i < n; i++) o.geo(new T.BoxGeometry(L / Math.cos(.4), .1, (D + .8) / n).rotateZ(-l * .4), cores[i % 3], x + l * L / 2, y + alt + .1 + L * .21, z - D / 2 - .4 + (D + .8) / n * (i + .5), .05); return o; }
 // obra em andamento: esteios fincados, metade do assoalho na última etapa, madeira empilhada e dois ajudantes
@@ -204,7 +221,7 @@ export function casario(rio) {
   const g = new T.Group(), vilas = {}, fixos = [];
   for (const id in VILA) {
     const v = VILA[id], t = v.terra, G = new T.Group(); G.position.set(v.x, 0, v.z); G.rotation.y = v.yaw; g.add(G); const chao = (a, b) => rio.chao(...v.mundo(a, b)), Y = 3.9;
-    let obras = null; const montar = (tem, faz = {}) => { if (obras) { G.remove(obras); obras.traverse(m => m.geometry?.dispose()); } const o = new Lugar(), mole = new Mole(); obras = new T.Group(); id === 'base' ? planoBase(o, t, Y, chao, tem, faz) : (PLANO[id](o, t, Y, chao, k => tem(k) || !!faz[k]), crescer(id, o, t, Y, chao, tem, faz)); miudos(id, o, mole, t, Y, chao, o.redes || [], tem); obras.add(o.fim()); if (mole.l.length) obras.add(mole.fim()); G.add(obras); }; montar(() => false);
+    let obras = null; const montar = (tem, faz = {}, arte = '') => { if (obras) { G.remove(obras); obras.traverse(m => m.geometry?.dispose()); } const o = new Lugar(), mole = new Mole(); obras = new T.Group(); id === 'base' ? planoBase(o, t, Y, chao, tem, faz) : (PLANO[id](o, t, Y, chao, k => tem(k) || !!faz[k]), crescer(id, o, t, Y, chao, tem, faz)); if (arte) mutirao(id, o, t, Y, chao, arte); miudos(id, o, mole, t, Y, chao, o.redes || [], tem); obras.add(o.fim()); if (mole.l.length) obras.add(mole.fim()); G.add(obras); }; montar(() => false);
     const f = new Obra(), h = v.h, B = { porto: '#d8342b', sitio: '#2f78c8', lago: '#f0c23b', boa: '#2f9a5b', base: '#8d4a8f', sumauma: '#e8743b', barra: '#1c8a7a', roca: '#e87fb5' }[id]; // flutuante
     for (const x of [-1.7, 0, 1.7]) f.geo(new T.CylinderGeometry(.5, .5, h * 2, 8).rotateX(Math.PI / 2), '#6b4a2c', x, -.1, 0, .06); for (let i = 0, n = Math.round(h * 2 / .55); i < n; i++) f.caixa(LARG * 2, .12, h * 2 / n * .94, TABUA[i % 3], 0, .42, -h + h * 2 / n * (i + .5));
     for (const z of [-h + .9, 0, h - .9]) f.pneu(-t * 2.62, .1, z, .34); for (const z of [-h + .35, h - .35]) f.poste(.13, .75, '#e0b43a', -t * 2.1, .42, z).geo(new T.CylinderGeometry(.2, .2, .1, 7), '#e0b43a', -t * 2.1, 1.17, z); for (const z of [-h + 1.05, h - 2.4]) for (let i = 0; i < 4; i++) f.geo(new T.TorusGeometry(.34 - i * .035, .055, 5, 11).rotateX(Math.PI / 2), i % 2 ? '#d9bd80' : '#ecd9a6', t * 1.5, .53 + i * .085, z); // cabeços e rolos de corda
@@ -215,7 +232,7 @@ export function casario(rio) {
     const xb = t * (id === 'lago' ? 7.6 : 9.1), pr = new Obra(); for (let i = 0; i < 12; i++) pr.caixa(1 / 12 * .92, .1, 1.5, TABUA[i % 3], (i + .5) / 12, 0, 0); for (const z of [-.75, .75]) pr.caixa(1, .1, .1, PAU, .5, .1, z); const prancha = pr.fim(); G.add(prancha);
     const doca = { ...v.doca }; fixos.push(doca); for (const a of { base: [], porto: [[18, -8.5], [16, 6.5], [16, 13], [16.5, 19.5], [16.5, -18.6]], sitio: [[15.6, 0]], lago: [[13.6, -7.4], [13.8, 0], [13.5, 7.6]], boa: [[23.5, 0], [15.6, 8], [15.8, 14.6], [15.7, -14.8], [15, -7.6]], sumauma: [[16.4, -7.4], [16, 5.8], [15.8, 12.6], [23.6, -14.6], [15.7, -17]], barra: [[16.4, -13], [16.4, -7.5], [17.4, 6.4], [17.2, 13], [17.3, 19.6], [17, -20.4], [25.6, 9.6], [25.8, -5.4]], roca: [[15.4, 5.6], [15.6, 12.4], [15.6, -6.6]] }[id]) { const [x, z] = v.mundo(t * a[0], a[1]); fixos.push({ ax: x, az: z, bx: x, bz: z, r: 2.6, topo: 20, casa: 1 }); }
     const novas = []; for (const k in NOVAS[id] || {}) for (const a of NOVAS[id][k]) { const [x, z] = v.mundo(t * a[0], a[1]), o = { ax: x, az: z, bx: x, bz: z, r: 2.6, topo: -99, casa: 1, k }; novas.push(o); fixos.push(o); }
-    let marca = ''; const crescerPara = (feitas, faz) => { const m = feitas.join() + '|' + JSON.stringify(faz); if (m === marca) return; marca = m; montar(k => feitas.includes(k), faz); for (const o of novas) o.topo = feitas.includes(o.k) ? 20 : -99; };
+    let marca = ''; const crescerPara = (feitas, faz, arte = '') => { const m = feitas.join() + '|' + JSON.stringify(faz) + arte; if (m === marca) return; marca = m; montar(k => feitas.includes(k), faz, arte); for (const o of novas) o.topo = feitas.includes(o.k) ? 20 : -99; };
     vilas[id] = { G, montar, crescerPara, placa: p, v, flut, prancha, xb, Y, fila, doca, chao: Math.max(chao(0, 0), chao(-t * 2, 0)) };
   }
  
@@ -247,13 +264,23 @@ const SENTA = { montaria: { p: [[0, .24, 1.1]], s: [[0, .24, .45], [.02, .24, -.
   linha: { p: [[-1, .95, 1.2], [1, .95, .8], [-.6, 1.2, 4.3], [.7, 1.2, 4.6]], s: [[-.8, 1.35, 4.6], [-.2, 1.35, 4.8], [.45, 1.4, 5.1], [-.5, 1.65, 4.7], [.1, 1.68, 4.95]] },
   recreio: { p: [[-1.4, 1.75, 7.4], [1.4, 1.75, 7.4], [-1.2, 6.15, -2], [.4, 6.15, -3.4]], s: [[-1, 2.05, 8], [-.3, 2.05, 8.1], [.4, 2.05, 8], [1.1, 2.05, 7.9], [-.6, 2.4, 8], [.1, 2.4, 8.05], [.8, 2.4, 8]] } };
 const COR = { rancho: '#d9b26a', gasolina: '#c8352b', gelo: '#dff1f5', material: '#a9a39a', peixe: '#8fa9b3', melancia: '#3f7d3a', farinha: '#f3e7c4', mandioca: '#8a5a3c', banana: '#d9c23a', castanha: '#7a4a2a', frete: '#cdbb95' };
+// as melhorias aparecem em peças pequenas, sem mexer no desenho do barco
+function pecas(id, tem, S) {
+  const K = FROTA[id], g = K.L > 5 ? 1.5 : K.L > 4 ? 1.2 : 1, o = new Obra(), b = K.borda, lado = (z, q = 1) => meiaBoca(K, z / K.L) * q;
+  if (tem.includes('radio')) { const z = K.L * .72, h = .5 * g; o.poste(.035 * g, h, '#6b6660', 0, b, z).geo(new T.CylinderGeometry(.13 * g, .09 * g, .17 * g, 9).rotateX(Math.PI / 2), '#2c3338', 0, b + h, z + .03).geo(new T.CylinderGeometry(.11 * g, .11 * g, .03, 9).rotateX(Math.PI / 2), '#fff3c0', 0, b + h, z + .13 * g).poste(.012 * g, 1.1 * g, '#dfe5e6', lado(-K.L * .6, .8), b, -K.L * .6); }
+  if (tem.includes('tanque')) { const z = -K.L * .62, x = -lado(z, .5); o.caixa(.24 * g, .34 * g, .36 * g, '#c8352b', x, b * .55 + .17 * g, z).caixa(.07 * g, .07 * g, .22 * g, '#8f2118', x, b * .55 + .37 * g, z).geo(new T.CylinderGeometry(.035 * g, .035 * g, .06 * g, 6), '#f0c23b', x, b * .55 + .37 * g, z + .13 * g); }
+  if (tem.includes('motor')) { const z = -K.L * .78, x = lado(z, .7); o.geo(new T.CylinderGeometry(.045 * g, .045 * g, .5 * g, 7), '#9aa4a6', x, b + .16 * g, z).geo(new T.CylinderGeometry(.065 * g, .05 * g, .08 * g, 7), '#3a4146', x, b + .43 * g, z); }
+  if (tem.includes('casco')) for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const z0 = K.L * (.25 + i * .12), z1 = K.L * (.25 + (i + 1) * .12), x0 = s * (lado(z0, .985) + .02), x1 = s * (lado(z1, .985) + .02), L = Math.hypot(x1 - x0, z1 - z0); o.geo(new T.BoxGeometry(.04, .12 * g, L * .94).rotateY(Math.atan2(x1 - x0, z1 - z0)), i % 2 ? '#aab4b6' : '#c3cbcc', (x0 + x1) / 2, b * .84, (z0 + z1) / 2); }
+  if (tem.includes('conforto')) S.p.forEach(([x, y, z], i) => o.caixa(.42, .09, .4, ['#d8342b', '#2f78c8', '#f0c23b', '#2f9a5b'][i % 4], x, y + .02, z));
+  return o.l;
+}
 export class Bordo {
   constructor() { this.g = new T.Group(); this.m = mat(); }
-  mostrar(id, carga, fretes, gente, cap) {
+  mostrar(id, carga, fretes, gente, cap, tem = []) {
     for (const c of [...this.g.children]) { this.g.remove(c); c.traverse(m => m.geometry?.dispose()); } const S = SENTA[id]; if (!S) return;
     const l = []; let tot = fretes; for (const k in carga) tot += carga[k].q; const n = tot ? Math.max(1, Math.round(tot / cap * S.s.length)) : 0, tipos = Object.entries(carga).flatMap(([k, c]) => Array(Math.max(1, Math.round(c.q / tot * n))).fill(k)); while (tipos.length < n) tipos.push('frete');
     for (let i = 0; i < n; i++) { const [x, y, z] = S.s[i], k = tipos[i], q = k === 'gasolina' ? new T.CylinderGeometry(.17, .17, .44, 8) : k === 'gelo' ? new T.BoxGeometry(.46, .32, .36) : k === 'melancia' ? new T.IcosahedronGeometry(.23, 1).scale(1, .9, 1.25) : k === 'material' ? new T.BoxGeometry(.56, .2, .42) : new T.IcosahedronGeometry(.3, 1).scale(1.05, .62, .8); l.push(pintar(q.translate(x, y, z), COR[k], .05)); }
-    if (l.length) { const m = new T.Mesh(juntar(l), this.m); m.castShadow = true; this.g.add(m); }
+    if (tem.length) l.push(...pecas(id, tem, S)); if (l.length) { const m = new T.Mesh(juntar(l), this.m); m.castShadow = true; this.g.add(m); }
     S.p.slice(0, gente).forEach(([x, y, z], i) => { const f = figura(i * 2 + 1, true); f.position.set(x, y, z); this.g.add(f); });
   }
 }

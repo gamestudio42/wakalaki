@@ -4,12 +4,13 @@ import { Sim, PADRAO, PUXA } from './barco.js';
 import { FROTA } from './frota.js';
 import { construir } from './estaleiro.js';
 import { Festa, fitas } from './festas.js';
-import { relogio, nivelDe, data, horas, FASES, festaDe, proximaFesta, quando, semanaDe, diaDe, SEMANA, LUAS, luaDe } from './calendario.js';
+import { relogio, nivelDe, data, horas, FASES, chegada, festaDe, proximaFesta, quando, semanaDe, diaDe, SEMANA, LUAS, luaDe } from './calendario.js';
 import { Noite } from './noite.js';
 import { Clima, Chuva, TEMPOS, TURNO } from './clima.js';
 import { Agua } from './agua.js';
 import { casario } from './casario.js';
 import { lerPlaca, maquina, guia, Vigia } from './lento.js';
+import { criarAlfa } from './alfa.js';
 import { criarVida } from './vida.js';
 import { miudezas, Boiando, Fumaca, Oleo } from './miudezas.js';
 import { Bichos } from './bichos.js';
@@ -54,7 +55,7 @@ async function iniciar(antes = {}) {
   // primeiros momentos da campanha, para os quadros de história: quem quiser ouvir põe uma função em window.aoMarco
   const marco = k => { if (vida?.modo === 'vida') window.aoMarco?.(k); };
   const onde = f => f.em && f.n.includes(f.em.replace(/^\S+ /, '')) ? '' : `, ${f.em}`; // não repete o lugar que já está no nome
-  const verRelogio = () => { if (vida?.modo === 'vida') { Object.assign(rel, relogio(vida.V.s.t, rel.maisHora, rel.maisAno)); vida.V.fase = rel.fase; rel.desvio = rel.maisHora + Math.round(rel.maisAno * 10) * 24; vida.V.agora = rel; rel.nivel = nivelDe(rel.ano); if (rel.antes && rel.antes !== rel.fase) { aviso(FASES[rel.fase].chega, 5); marco(rel.fase); } rel.antes = rel.fase; const t = vida.V.tt, f = festaDe(t), d = diaDe(t); if (rel.dia !== d && rel.hora >= 6) { rel.dia = d; const w = semanaDe(t); if (f) aviso(`Hoje tem ${f.n}${onde(f)}`, 6); else if (w === 6) aviso('Sábado: feira no porto até o meio-dia', 4.5); else if (w === 0) aviso('Domingo: dia de visita. Os pilotos descansam', 4.5); } rel.festa = f; rel.lua = LUAS[(luaDe(t).i + rel.maisLua) % 8]; } else { rel.festa = null; rel.lua = LUAS[(3 + rel.maisLua) % 8]; rel.hora = rel.livre; rel.nivel = 0; rel.antes = ''; rel.dia = undefined; } };
+  const verRelogio = () => { if (vida?.modo === 'vida') { Object.assign(rel, relogio(vida.V.s.t, rel.maisHora, rel.maisAno)); vida.V.fase = rel.fase; rel.desvio = rel.maisHora + Math.round(rel.maisAno * 10) * 24; vida.V.agora = rel; rel.nivel = nivelDe(rel.u); if (rel.antes && rel.antes !== rel.fase) { aviso(chegada(rel.fase, rel.u), 5); marco(rel.fase); } rel.antes = rel.fase; const t = vida.V.tt, f = festaDe(t), d = diaDe(t); if (rel.dia !== d && rel.hora >= 6) { rel.dia = d; const w = semanaDe(t); if (f) aviso(`Hoje tem ${f.n}${onde(f)}`, 6); else if (w === 6) aviso('Sábado: feira no porto até o meio-dia', 4.5); else if (w === 0) aviso('Domingo: dia de visita. Os pilotos descansam', 4.5); } rel.festa = f; rel.lua = LUAS[(luaDe(t).i + rel.maisLua) % 8]; } else { rel.festa = null; rel.lua = LUAS[(3 + rel.maisLua) % 8]; rel.hora = rel.livre; rel.nivel = 0; rel.antes = ''; rel.dia = undefined; } };
   // ---------- ajustes ----------
   const cfg = sim.cfg; for (const [k, , a, b] of AJ) { const v = antes.cfg?.[k] ?? ler('rios-ajustes')?.[k]; if (typeof v === 'number') cfg[k] = clamp(v, a, b); }
   const DORIO = ['nivel', 'corrente', 'deriva'], linha = (id, n, a, b, p) => `<label for="${id}"><span>${n}</span><output id="o-${id}"></output><input type="range" id="${id}" min="${a}" max="${b}" step="${p}"></label>`;
@@ -114,6 +115,10 @@ async function iniciar(antes = {}) {
     const b = e.target.closest('[data-l]'), k = b?.dataset.l; if (!k) return; if (k !== 'copiar') { qualidade(k, true); verLento(); $('f-lento').querySelector('.dentro').focus(); return; }
     const c = $('lento-end'); let foi = false; try { await navigator.clipboard.writeText(c.value); foi = true; } catch { c.focus(); c.select(); try { foi = document.execCommand('copy'); } catch { } } b.textContent = foi ? 'Copiado' : 'Use Ctrl+C';
   };
+  const alfa = criarAlfa(() => { // o que ajuda a achar um defeito, sem nada da pessoa
+    const b = sim.b, [id, d] = Object.keys(VILA).map(k => [k, Math.hypot(VILA[k].x - b.x, VILA[k].z - b.z)]).sort((p, q) => p[1] - q[1])[0], jogo = vida?.modo ? [['Modo', vida.modo === 'vida' ? `vida no rio, dia ${Math.floor(vida.V.s.t / 24) + 1}` : 'passeio livre'], ['Barco', sim.T.nome.toLowerCase()], ['Lugar', `${Math.round(d)} m de ${VILA[id].n} (x ${Math.round(b.x)}, z ${Math.round(b.z)})`], ['Rio', `${rio.nivel.toFixed(1).replace('.', ',')} m, ${horas(rel.hora)}, chuva ${Math.round(clima.chuva * 100)}%`]] : [['Modo', 'tela de entrada']];
+    return [...jogo, ['Placa de vídeo', placa.nome || placa.tipo], ['Imagem', `qualidade ${$('qual').selectedOptions[0].textContent.toLowerCase()}, ${$('fps').textContent}`]];
+  }); $('alfa-ir').onclick = $('ir-novidades').onclick = () => alfa.novidades(); $('ir-relatar').onclick = () => alfa.relatar();
   const medir = (fps, seg) => { // chamado duas vezes por segundo
     if (folha === 'lento') { $('lento-fps').textContent = `${fps} fps`; return; } if (!vigia.passo(fps, seg, vida.modo && !vida.amarra && !folha && $('praca').hidden)) return;
     vigia.zerar(); if (ler('wakalaki-lento') === placa.nome + placa.tipo) return; guardar('wakalaki-lento', placa.nome + placa.tipo); $('lento').hidden = false; // uma vez por placa
@@ -246,7 +251,7 @@ async function iniciar(antes = {}) {
     const g = vis.ang + vis.giro, el = .86, hor = Math.cos(el) * vis.dist; tremor = Math.max(0, tremor - dt * 1.6); const tr = calmo || !op.tremor ? 0 : tremor;
     cam.position.set(alvo.x - Math.sin(g) * hor + Math.sin(tempo * 71) * tr * .5, alvo.y + Math.sin(el) * vis.dist, alvo.z - Math.cos(g) * hor + Math.cos(tempo * 83) * tr * .5); cam.lookAt(alvo); lado += ((vida.amarra && innerWidth > 760 ? 1 : 0) - lado) * Math.min(1, dt * 4); if (lado > .002) cam.setViewOffset(innerWidth, innerHeight, -218 * lado, 0, innerWidth, innerHeight); else if (cam.view) cam.clearViewOffset(); chuva.atualizar(clima, alvo, tempo); vidro.uAlvo.value.copy(barco.position); vidro.uCasco.value.set(Math.sin(b.yaw), Math.cos(b.yaw), Math.max(.3, K.L - K.W * .4), K.W);
     noite.mirar(sol, alvo);
-    if (avT > 0 && (avT -= dt) <= 0) $('aviso').hidden = true; noite.feitas = vida.feitas; noite.outros = vida.equipe.lampioes(rio.nivel); noite.atualizar(dt, tempo, cena, barco, K, b, alvo, vida.modo === 'vida' && vida.V.temObra('terreno')); tocar(dt);
+    if (avT > 0 && (avT -= dt) <= 0) $('aviso').hidden = true; noite.feitas = vida.feitas; noite.holofote = vida.modo === 'vida' && vida.V.tem1('radio'); noite.outros = vida.equipe.lampioes(rio.nivel); noite.atualizar(dt, tempo, cena, barco, K, b, alvo, vida.modo === 'vida' && vida.V.temObra('terreno')); tocar(dt);
   }
   const moeda = v => { if (v > 0) soar('moeda'); }, chicote = () => soar('laco');
   vida = criarVida({ marco, escurecer: faz => { $('noite').classList.add('foi'); setTimeout(() => { faz(); $('noite').classList.remove('foi'); }, 720); }, aoTrocarModo, chicote, fumaca: soprar, obra: () => soar('martelo'), dormir: () => { $('noite').classList.add('foi'); setTimeout(() => $('noite').classList.remove('foi'), 1300); clima.t = 1e3; }, falhou: () => { soar('falha'); const m = barco.userData.motor; if (m) m.getWorldPosition(pe); else barco.localToWorld(pe.set(0, 1.5, -sim.T.L * .7)); for (let i = 0; i < 4; i++) fumaca.soltar(pe.x, pe.y + .3, pe.z, .3, '#2f2c2a', 2.6); }, sim, rio, casas, aviso, embarcar: id => embarcar(id, true), caber, vis, ler, guardar, moeda, partiu, fechar: () => { abrirMenu(false); $('aviso').hidden = true; avT = 0; }, antes, barco: () => idBarco, grupo: () => barco, afundar: v => { if (Math.abs(v - afunda) > .02) mapaN = null; afunda = v; } });
@@ -264,7 +269,7 @@ async function iniciar(antes = {}) {
   $('vida-ir').textContent = vida.temSalvo() ? 'Continuar a vida no rio' : 'Começar a vida no rio'; $('vida-ir').onclick = () => { ligarSom(); vida.comecar(); }; $('livre-ir').onclick = () => { ligarSom(); vida.livre(); $('tela').focus(); }; addEventListener('pagehide', () => vida.salvar());
   if (antes.vida) vida.comecar(); else if (antes.modo === 'livre') vida.livre();
   window.claude?.hot?.snapshot?.(() => (vida.salvar(), { modo: vida.modo, vida: vida.estado(), barco: vida.modo === 'vida' ? ler('wakalaki-barco') : idBarco, clima: clima.estado(), cfg, b: { x: sim.b.x, z: sim.b.z, yaw: sim.b.yaw } }));
-  avancar(H); miudo.atualizar(alvo.x, alvo.z, 60); R.compile(cena, cam); R.render(cena, cam); $('carga').hidden = true; window.jogo = { rel, calendario, nevoa, explorar, festa, bichos, boiando, miudo, pesca, criacao, fumaca, som: () => som, vida, casas, FROTA, embarcar, clima, rio, sim, agua, vis, tec, avancar, hud, ir, R, cena, cam, aplicar }; // para testes no console
+  avancar(H); miudo.atualizar(alvo.x, alvo.z, 60); R.compile(cena, cam); R.render(cena, cam); $('carga').hidden = true; window.jogo = { rel, calendario, lugares: VILAS, nevoa, explorar, festa, bichos, boiando, miudo, pesca, criacao, fumaca, som: () => som, vida, casas, FROTA, embarcar, clima, rio, sim, agua, vis, tec, avancar, hud, ir, R, cena, cam, aplicar }; // para testes no console
   if (!window.semLaco) R.setAnimationLoop(quadro);
 }
 const h = window.claude?.hot; requestAnimationFrame(() => setTimeout(() => h?.ready ? h.ready(iniciar) : iniciar(h?.data ?? {}), 30));
