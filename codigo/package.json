@@ -1,9 +1,9 @@
 {
   "name": "wakalaki",
-  "version": "0.1.0-alpha",
+  "version": "0.1.6-alpha",
   "private": true,
   "type": "module",
-  "scripts": { "montar": "node montar.mjs" },
+  "scripts": { "montar": "node montar.mjs", "site": "node montar.mjs --site" },
   "dependencies": { "three": "0.170.0" },
   "devDependencies": { "esbuild": "^0.25.0" }
 }

@@ -8,7 +8,7 @@ Você começa com uma canoinha a remo e R$ 60. Leva gente, encomendas e carga en
 ribeirinhas, compra barcos maiores, constrói a sua base e vê as vilas crescerem com o que você leva.
 Não existe fim de jogo: você erra e continua.
 
-Esta é a versão **alpha 0.1.0**: o jogo está em teste, e os números deste manual podem mudar.
+Esta é a versão **alpha 0.1.6**: o jogo está em teste, e os números deste manual podem mudar.
 
 ## Índice
 
@@ -22,7 +22,7 @@ Esta é a versão **alpha 0.1.0**: o jogo está em teste, e os números deste ma
 8. [Desgaste e conserto](#8-desgaste-e-conserto)
 9. [A sua base e os pilotos](#9-a-sua-base-e-os-pilotos)
 10. [Comida e disposição](#10-comida-e-disposição)
-11. [Jogo salvo](#11-jogo-salvo)
+11. [Jogo salvo e instalado](#11-jogo-salvo-e-instalado)
 12. [Jogo lento?](#12-jogo-lento)
 13. [Relatar um problema](#13-relatar-um-problema)
 
@@ -51,12 +51,18 @@ O relógio só anda no rio, quando você dorme, pega carona ou chama reboque. Pa
 | Tecla | O que faz |
 | --- | --- |
 | `W` `A` `S` `D` ou setas | Pilotar |
-| `Q` e `E` | Remar à esquerda e à direita; com `Shift`, para trás |
+| `Q` e `E` | Remar à esquerda e à direita; com `Shift`, para trás. Nos barcos grandes, a tripulação empurra com varas |
+| `Z` | Suspender ou abaixar o motor, na rabeta e na voadeira |
+| `X` | Soltar ou recolher a âncora |
 | `Espaço` | Encostar e soltar as cordas |
 | `G` | Laçar ou soltar um tronco |
+| `P` | Pescar, ou parar a pesca em dupla |
 | `F` | Abrir a marmita, na campanha |
 | `R` | Chamar reboque; no passeio livre, voltar ao início |
 | `B` | Trocar de barco, no passeio livre |
+| `N` | Ligar ou desligar o rádio de bordo |
+| `V` | Trocar a estação |
+| `J` | Festa a bordo |
 | `L` | Almanaque do rio |
 | `H` | Abrir o menu |
 | `T` | Menu de testes |
@@ -73,6 +79,14 @@ No toque, os botões aparecem na tela, e arrastar o dedo no rio gira a câmera. 
   No raso, o remo vira vara.
 - **Correnteza.** Ela leva o barco. A agulha da bússola mostra para onde.
 - **Fundo.** Cada barco precisa de uma profundidade. No raso ele arrasta e pode encalhar.
+- **Vara da tripulação.** No barco de linha, no recreio e na balsa, segure `Q` ou `E` perto do raso, ou os
+  botões de vara. A tripulação empurra o fundo, e com ré junto o barco sai mais depressa.
+- **Motor suspenso.** Na rabeta e na voadeira, `Z` levanta o motor para passar no raso. Suspenso, o barco só
+  vai no remo, na vara e na correnteza. Abaixado no raso, a hélice bate no fundo e o motor gasta.
+- **Leme sem motor.** Batelão, barco de linha, recreio e balsa ainda viram com o motor parado, enquanto
+  houver água passando pelo leme.
+- **Âncora e poita.** `X` segura o barco em qualquer ponto, e `X` de novo recolhe. O barco gira com a
+  correnteza, e a âncora arrasta se a força for demais.
 - **Obstáculos.** Bancos de areia, pedras, troncos presos e à deriva, e aguapé, que enrola na hélice.
 - **Caminho.** Um ponto vermelho na bússola aponta o próximo destino, por água.
 - **Troncos.** Laçar um tronco à deriva e levar até um flutuante paga pela limpeza do canal.
@@ -159,6 +173,17 @@ No São Pedro, acompanhe a procissão de perto para ganhar a confiança de todas
 Alguns passageiros precisam chegar a uma hora certa: a consulta às 10h, a aula às 7h ou a reza da festa
 às 17h. Na hora, a pessoa paga 40% a mais. Com até duas horas de atraso, paga o normal. Depois disso, paga
 60%. Em Viagem você vê quantas horas faltam.
+
+### Turistas e cientistas
+
+Quando já conhecem você em Porto Barranco e em Barra Grande, aparecem convites para levar visitantes, um
+grupo por vez.
+
+- **Turistas** querem ver até três coisas e voltar ao mesmo lugar. Vá devagar e com pouco motor.
+- **Cientistas** vão a pontos afastados, marcados por uma boia. Pare o barco sem motor a até 24 m dela e
+  espere o trabalho acabar. Batida estraga a medida e diminui o pagamento.
+
+O **caderno de bichos**, no calendário, guarda os quinze bichos que você viu de perto, com ou sem visitantes.
 
 ### Contratos fixos
 
@@ -249,10 +274,36 @@ A disposição cai com o tempo de viagem. Baixa, ela só enfraquece a remada: ni
 Cada lugar tem seus pratos, e alguns têm hora certa, como o tacacá do fim da tarde e o beiju da manhã.
 Alguns dão um efeito leve por algumas horas. Dá para levar até duas marmitas a bordo.
 
-## 11. Jogo salvo
+### Pescaria
+
+Aperte `P` para pescar. O peixe é para comer ou dar para a vila, nunca para vender. Dura um dia, ou três com
+gelo a bordo.
+
+- **Em dupla**, na montaria e na canoa de rabeta: você rema e segura a canoa enquanto o parceiro joga a
+  tarrafa da proa. Uma seta aponta o cardume. Barulho, pressa e batida espantam o peixe.
+- **Sozinho**, com o barco parado: linha de mão ou caniço, com três iscas.
+- **Regras:** até 5 kg ou um peixe por dia. No defeso, de 15 de novembro a 15 de março, só linha de mão ou
+  caniço. Não se pesca perto de corredeira, do pedral nem da boca do Garças.
+
+### Rádio e festa a bordo
+
+O batelão, o barco de linha, o recreio e a balsa têm rádio com seis estações: tecnobrega, brega, beiradão,
+forró, toada de boi e carimbó. Use a aba Barco ou as teclas `N` e `V`.
+
+No recreio e no barco de linha, `J` começa uma festa. Na campanha, ela pede pelo menos quatro passageiros e
+nenhum paciente a bordo. Quem dançou paga 10% a mais, e os bichos se afastam do barulho.
+
+## 11. Jogo salvo e instalado
 
 O progresso fica guardado no navegador em que você joga. Ele não passa de um aparelho para outro, e
 limpar os dados do navegador apaga o jogo salvo.
+
+**Instalar.** Abra o [link do jogo](https://gamestudio42.com.br/wakalaki/) e toque em **Instalar**. O WAKALAKI
+ganha um ícone no computador, no tablet ou no celular, abre em tela inteira e funciona sem internet. No
+iPhone, no iPad e no Safari do Mac, o botão mostra os passos. Neles, o ícone guarda uma partida separada: use
+**Copiar partida** no Safari e **Trazer partida** no ícone para levar a sua.
+
+Quando sai uma versão nova, ela entra na próxima vez que você abrir o jogo com internet.
 
 ## 12. Jogo lento?
 

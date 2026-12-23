@@ -83,6 +83,14 @@ export class Bichos {
       const g = new T.Group(), M = new T.Mesh(juntar(l), mat({ side: T.DoubleSide })), p = []; for (let i = 0; i < 9; i++) p.push(bola(.14 - i * .005, 1, 1.3, 1.2, Math.sin(i * .5) * .1, -i * .13, i * .05, i % 4 < 1 ? '#5a2f1c' : '#c9a06a', R)); p.push(bola(.15, .85, .6, 1.6, .05, -1.22, .52, '#d1ab76', R), bola(.03, 1, 1, 1, .12, -1.17, .62, '#1d1712', R), bola(.03, 1, 1, 1, -.02, -1.17, .62, '#1d1712', R)); const cab = new T.Mesh(juntar(p), mat({ side: T.DoubleSide })); cab.position.set(.18, eixo(3.5), 3.55); M.castShadow = cab.castShadow = true; g.add(M, cab); g.position.set(m.x, m.c, m.z); g.rotation.y = m.a; this.g.add(g); this.jib.push({ g, cab, x: m.x, z: m.z, f: R() * 9 });
     }
   }
+  // o que está à vista agora, e a quantos metros
+  avistar(b) {
+    const l = [], d = (x, z) => Math.hypot(x - b.x, z - b.z), por = (k, p, y = 0) => { if (p.x < 1e5) l.push([k, Math.hypot(d(p.x, p.z), y)]); }, h = this.hora ?? 10, noite = h > 18.6 || h < 5.4;
+    if (!noite) { for (const p of this.garcas) if (p.e === 'pousada') por('garca', p); for (const p of this.trac) if (p.e === 'sol') por('tracaja', p); for (const p of this.cap) if (p.e === 'pasta') por('capivara', p); if (this.suc.e === 'sol') por('sucuri', this.suc); }
+    for (const p of this.jac) if (p.e === 'boia' && !(p.y < -.4)) por('jacare', p); const c = this.pouso(b); if (c && this.garcas.some(p => p.e === 'dorme')) por('pouso', c.m); for (const j of this.jib) if (j.g.visible) por('jiboia', j);
+    for (const p of this.botos) { const u = p.t / 1.7; if (u > .1 && u < .9) por(p.k, p); } for (const B of this.bandos) if (B.vivo && B.k !== 'garcaV' && B.t > .5) por(B.k, B);
+    return l;
+  }
   some(k, i) { o.scale.setScalar(0); o.position.set(0, -99, 0); o.updateMatrix(); this.im[k].setMatrixAt(i, o.matrix); }
   // y, guinada, arfagem, rolagem; asa = [fase, ritmo, força]
   por(k, i, x, y, z, a, arf = 0, rol = 0, e = 1, asa) { o.position.set(x, y, z); o.rotation.set(arf, a, rol); o.scale.setScalar(e); o.updateMatrix(); const m = this.im[k]; m.setMatrixAt(i, o.matrix); if (asa) m.v.setXYZ(i, ...asa); }
@@ -102,7 +110,7 @@ export class Bichos {
   apagarS() { for (let i = 0; i < GOMOS; i++) this.some('gomo', i); this.some('cabecaS', 0); }
   atualizar(dt, b, tempo, clima, rel = { hora: 10, fase: 'vazante' }) {
     const h = this.hora = rel.hora, baixo = rel.fase === 'seca' || rel.fase === 'vazante', cheia = rel.fase === 'cheia', escuro = h > 12 ? clamp((h - 18) / .7, 0, 1) : clamp((5.9 - h) / .7, 0, 1), casa = this.pouso(b); for (const p of this.po) p.g.visible = Math.abs(p.z - b.z) < 170;
-    const { rio, R } = this, N = rio.nivel, chove = clima.chuva > .45, dist = p => Math.hypot(p.x - b.x, p.z - b.z), anda = Math.hypot(b.vx, b.vz), susto = 1 + Math.min(anda, 8) * .12 + Math.abs(b.gas || 0) * (.25 + (this.medo || 0) * 1.2), calma = 1 - .8 * (this.sujo || 0);
+    const { rio, R } = this, N = rio.nivel, chove = clima.chuva > .45, dist = p => Math.hypot(p.x - b.x, p.z - b.z), anda = Math.hypot(b.vx, b.vz), susto = 1 + Math.min(anda, 8) * .12 + Math.abs(b.gas || 0) * (.25 + (this.medo || 0) * 1.2) + (this.som || 0), calma = 1 - .8 * (this.sujo || 0);
     // bandos que atravessam o céu
     for (const B of this.bandos) {
       if (!B.vivo) { const at = VOA[B.k](h); if (!at || (B.espera -= dt * at) > 0 || chove) continue; const reto = B.forma !== 'roda' && B.forma !== 'rasante', sai = reto && casa && h < 8, volta = reto && casa && h > 15.8, junto = sai && casa.d < 90; B.fim = volta && casa.d < 160 ? casa.m : null; B.de = junto ? casa.m : null;

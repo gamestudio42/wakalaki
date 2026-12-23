@@ -87,7 +87,9 @@ export class Equipe {
     if (!w.volta) { const V = this.J.vida(), r = V.acertar(w, id); w.i = (w.i + 1) % w.rota.length; if (w.chamado) { w.chamado = false; w.volta = true; } else V.embarcarCarga(w, id); this.J.acertou(w, r); }
   }
   bater(w, dt) { // o jogador encosta nele como em qualquer coisa que boia
-    const { sim } = this.J, b = sim.b, K = FROTA[w.b]; w.x += w.ex * dt; w.z += w.ez * dt; w.ex *= 1 - dt * .8; w.ez *= 1 - dt * .8; if (this.J.amarrado() || Math.hypot(b.x - w.x, b.z - w.z) > K.L + sim.T.L + 1) return;
+    const { sim } = this.J, b = sim.b, K = FROTA[w.b]; w.x += w.ex * dt; w.z += w.ez * dt; w.ex *= 1 - dt * .8; w.ez *= 1 - dt * .8;
+    { const p = { x: w.x, z: w.z, yaw: w.yaw, vx: w.vx, vz: w.vz, w: w.w, h: K.meio, r: K.raio, m: K.m * 6 }, Ip = p.m * p.h * p.h / 3, n = sim.cfg.deriva | 0; for (let i = 0; i < n; i++) { const t = sim.troncos[i]; if (Math.abs(t.z - w.z) < K.L + 5 && Math.abs(t.x - w.x) < K.L + 5) sim.colidir(t, t.h, t.r, t.m, t.m * t.h * t.h / 3, p, Ip); } for (const o of sim.canoas) if (Math.abs(o.z - w.z) < K.L + 4 && Math.abs(o.x - w.x) < K.L + 4) sim.colidir(o, o.h, o.r, o.m, o.I, p, Ip); } // tronco e canoa de pescador saem da frente dele
+    if (this.J.amarrado() || Math.hypot(b.x - w.x, b.z - w.z) > K.L + sim.T.L + 1) return;
     const m = sim.T.m * sim.cfg.massa, I = sim.T.I * sim.cfg.massa, o = { x: w.x, z: w.z, yaw: w.yaw, vx: w.vx + w.ex, vz: w.vz + w.ez, w: w.w, h: K.meio, r: K.raio, m: K.m * (w.fase === 'parado' ? 6 : 1.5) }; sim.colidir(b, sim.T.meio, sim.T.raio, m, I, o, o.m * o.h * o.h / 3); w.ex = clamp(o.vx - w.vx, -3, 3); w.ez = clamp(o.vz - w.vz, -3, 3); w.w = clamp(o.w, -.6, .6); if (w.fase === 'vai') { w.x = o.x; w.z = o.z; }
   }
   passo(dt) { // em segundos, junto com a física

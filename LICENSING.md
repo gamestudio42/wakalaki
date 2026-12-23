@@ -10,7 +10,8 @@ version 3 or later ([LICENSE](LICENSE)); the corresponding source is this reposi
 | `codigo/`, `jogar.html`, `.github/`, root config files | AGPL-3.0-or-later | The scenery, boats, sounds and music are written as code and follow it |
 | `docs/`, `imagens/`, `README.md`, `CHANGELOG.md` | CC-BY-4.0 | Manual, screenshots and story pictures; the logo shown in them is not included |
 | `marca/` and the WAKALAKI name and logo, wherever they appear | All rights reserved | The author's art, here so the game can be built and shown |
-| three.js, sound recordings, fonts | Their own | See [THIRD-PARTY.md](THIRD-PARTY.md) |
+| `codigo/site/icones/` | All rights reserved | The logo, as the icon of the installed game |
+| three.js, sound recordings, fonts (`codigo/site/fontes/`) | Their own | See [THIRD-PARTY.md](THIRD-PARTY.md) |
 
 ## The patterns
 

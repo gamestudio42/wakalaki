@@ -42,7 +42,7 @@ function modelos() {
 }
 
 // uniforme partilhado: abre um "vidro" pontilhado nas copas que cobrem o barco
-export const vidro = { uAlvo: { value: new T.Vector3() }, uAbre: { value: 1 }, uTempo: { value: 0 }, uBal: { value: 1 }, uNivel: { value: 0 }, uCasco: { value: new T.Vector4(0, 1, 3, .6) }, tOnda: { value: null }, uOndaC: { value: new T.Vector2() } }; // uCasco: seno e cosseno do rumo, meio comprimento, meia largura
+export const vidro = { uAlvo: { value: new T.Vector3() }, uAbre: { value: 1 }, uTempo: { value: 0 }, uBal: { value: 1 }, uNivel: { value: 0 }, uCasco: { value: new T.Vector4(0, 1, 3, .6) }, tOnda: { value: null }, uOndaC: { value: new T.Vector2() }, uTranco: { value: new T.Vector4(0, 0, 0, 0) } }; // uCasco: seno e cosseno do rumo, meio comprimento, meia largura
 // afasta a planta inteira para fora do contorno do barco; raio é o tamanho dela
 const ABRE = raio => `vec2 pc=instanceMatrix[3].xz-uAlvo.xz, eixo=uCasco.xy; float al=clamp(dot(pc,eixo),-uCasco.z,uCasco.z); vec2 fo=pc-eixo*al; float df=length(fo), rm=uCasco.w+length(instanceMatrix[0].xyz)*${raio}+.12, rf=rm*2.3; vec2 sai=df<rf?(df>.01?fo/df:vec2(eixo.y,-eixo.x))*(rm+df*(rf-rm)/rf-df):vec2(0.);`;
 // a onda dos barcos, lida da mesma simulação que desenha a água: altura e inclinação
@@ -53,8 +53,9 @@ export function matMata(balanco, raio = 0) {
   const m = mat({ side: T.DoubleSide });
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, vidro);
-    s.vertexShader = (raio ? ONDA + 'uniform float uNivel;\n' : '') + 'uniform float uTempo,uBal; uniform vec3 uAlvo; uniform vec4 uCasco;\n' + (raio ? s.vertexShader.replace('#include <project_vertex>', `${ABRE(raio)} vec4 mvPosition=instanceMatrix*vec4(transformed,1.); mvPosition.xz+=sai; vec4 pe=instanceMatrix[3]; if(pe.y<uNivel+.15) mvPosition.xz-=ondaEm(pe.xz).yz*clamp(mvPosition.y-pe.y,0.,2.5)*1.7; mvPosition=modelViewMatrix*mvPosition; gl_Position=projectionMatrix*mvPosition;`) : s.vertexShader).replace('#include <begin_vertex>', `#include <begin_vertex>
-      float fz=instanceMatrix[3].x*.13+instanceMatrix[3].z*.17; transformed.x+=sin(uTempo*1.3+fz)*max(position.y,0.)*${balanco}*uBal; transformed.z+=cos(uTempo*1.1+fz)*max(position.y,0.)*${balanco}*uBal;`);
+    s.vertexShader = (raio ? ONDA + 'uniform float uNivel;\n' : '') + 'uniform float uTempo,uBal; uniform vec3 uAlvo; uniform vec4 uCasco,uTranco;\n' + (raio ? s.vertexShader.replace('#include <project_vertex>', `${ABRE(raio)} vec4 mvPosition=instanceMatrix*vec4(transformed,1.); mvPosition.xz+=sai; vec4 pe=instanceMatrix[3]; if(pe.y<uNivel+.15) mvPosition.xz-=ondaEm(pe.xz).yz*clamp(mvPosition.y-pe.y,0.,2.5)*1.7; mvPosition=modelViewMatrix*mvPosition; gl_Position=projectionMatrix*mvPosition;`) : s.vertexShader).replace('#include <begin_vertex>', `#include <begin_vertex>
+      float fz=instanceMatrix[3].x*.13+instanceMatrix[3].z*.17; transformed.x+=sin(uTempo*1.3+fz)*max(position.y,0.)*${balanco}*uBal; transformed.z+=cos(uTempo*1.1+fz)*max(position.y,0.)*${balanco}*uBal;
+      vec2 dT=instanceMatrix[3].xz-uTranco.xy; float fT=uTranco.z*exp(-dot(dT,dT)*.4)*max(position.y,0.); transformed.x+=sin(uTempo*19.)*fT; transformed.z+=cos(uTempo*16.)*fT*.7;`);
     s.fragmentShader = 'uniform vec3 uAlvo; uniform float uAbre;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `
       vec4 av=viewMatrix*vec4(uAlvo,1.); vec3 pv=-vViewPosition; if(pv.z>av.z+1.){ float lado=distance(pv.xy/-pv.z,av.xy/-av.z)*-av.z;
       float d=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(smoothstep(4.5,11.,lado/uAbre)<d) discard; }`);
@@ -66,6 +67,7 @@ const porPedaco = (faz, junta) => rio => { const g = new T.Group(), tudo = { g }
 export const floresta = porPedaco(florestaEm, ['fixos']), plantas = porPedaco(plantasEm, ['touceiras', 'fixos']);
 export function mostrarPerto(g, z, alcance) { for (const c of g.children) { const u = c.userData; c.visible = z > u.z0 - alcance && z < u.z1 + alcance; } }
 
+export const arvore = () => (MODELOS ||= modelos()).comum; // a mesma árvore da mata, para quem precisa de uma solta
 let MODELOS; function florestaEm(rio, z0, z1, n) {
   const R = rng(21 + n * 101), g = new T.Group(), M = MODELOS ||= modelos(), F = 50, fixos = [], mm = matMata('.012'), mc = matMata('.06'), inst = [];
   const o = new T.Object3D(), sorte = [];

@@ -28,9 +28,9 @@ jobs:
           cache-dependency-path: codigo/package-lock.json
       - run: npm ci
         working-directory: codigo
-      - run: npm run montar
+      - run: npm run site
         working-directory: codigo
-      - run: mkdir _site && cp jogar.html _site/index.html && cp LICENSE LICENSING.md THIRD-PARTY.md _site/
+      - run: cp LICENSE LICENSING.md THIRD-PARTY.md _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

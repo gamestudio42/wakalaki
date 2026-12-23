@@ -2,6 +2,7 @@
 // Distâncias em km, tempo em minutos de jogo, dinheiro em reais do jogo.
 import { DIA, ANO, nivelDe, relogio, ateAmanhecer, festaDe, proximaFesta, semanaDe, diaDe } from './calendario.js';
 import { CRESCE, FRIO, PACIENTES, ESPERA, MUTIROES } from './progresso.js';
+import { ofertaPasseio, ofertaExpedicao, acabou, acerto, DURA } from './visitas.js';
 export const VILAS = {
   porto: { n: 'Porto Barranco', curto: 'Porto', km: 0, z: 84, fora: 29.5, terra: 1, comp: 13, fila: 1.5, max: 6, quem: 'Dona Lourdes, do barracão', oi: ['Chegou cedo. Tem gente esperando barco.', 'Encosta aí. O rancho acabou de descer do caminhão.', 'Hoje o porto está cheio, aproveita.'] },
   sitio: { n: 'Sítio do Raimundo', curto: 'Sítio', km: .1, z: 150, fora: -24, terra: -1, comp: 7, fila: .7, max: 2, quem: 'Seu Raimundo', oi: ['Entra, o café está passado.', 'Bom te ver. Aqui só se chega de canoa.', 'Cuidado com o banco de areia aí embaixo.'] },
@@ -40,7 +41,7 @@ export const MELHORIAS = {
   tanque: { n: 'Tanque maior', parte: .15, min: 60, motor: 1, d: 'Leva 50% mais gasolina.' },
   casco: { n: 'Casco reforçado', parte: .2, min: 50, d: 'Batida gasta a metade. Em barco de carga, cabe um pouco menos.' },
   conforto: { n: 'Bancos com almofada', parte: .16, min: 40, d: 'Passageiro se assusta menos e paga 10% mais.' },
-  radio: { n: 'Rádio e holofote', parte: .14, min: 60, motor: 1, d: 'Reboque pela metade do preço e mais luz à noite.' },
+  radio: { n: 'Rádio de chamada e holofote', parte: .14, min: 60, motor: 1, d: 'Reboque pela metade do preço e mais luz à noite.' },
 };
 // a base do jogador: terreno na margem em frente ao porto, que cresce obra por obra
 export const BASE = { n: 'Sua base', km: .02, z: 88, fora: -23, terra: -1, comp: 10 };
@@ -157,7 +158,7 @@ export class Vida {
   custoMelhoria(k, id = this.s.barco) { const M = MELHORIAS[k]; return Math.round(Math.max(M.min, BARCOS[id].preco * M.parte) / 10) * 10; }
   melhorar(k) { const s = this.s, id = s.barco, M = MELHORIAS[k]; if (!M || !['porto', 'barra'].includes(s.onde) || this.tem1(k) || M.motor && !this.B.tanque) return 'Aqui não dá'; if (s.din < this.custoMelhoria(k)) return 'Falta dinheiro'; if (k === 'casco' && this.sacas() > Math.round(BARCOS[id].cap * .93)) return 'Alivie a carga antes'; s.din -= this.custoMelhoria(k); ((s.melhor ||= {})[id] ||= []).push(k); return ''; }
   get litros() { return this.s.tanque[this.s.barco] ?? 0; }
-  sacas() { const s = this.s; let n = 0; for (const k in s.carga) n += s.carga[k].q; for (const f of s.fretes) n += f.q; return n; }
+  sacas() { const s = this.s; let n = 0; for (const k in s.carga) n += s.carga[k].q; for (const f of s.fretes) n += f.q; for (const p of s.gente) if (p.visita) n += p.q || 0; return n; }
   aBordo() { return this.s.gente.reduce((n, p) => n + p.n, 0); }
   livre() { return this.B.cap - this.sacas(); }
   peso() { return this.sacas() * SACA + this.aBordo() * PESSOA; }
@@ -200,11 +201,32 @@ export class Vida {
     if (!op.length) return null; const o = this.sorteia(op), n = o.turma && this.B.gente > 1 ? 1 + Math.floor(this.R() * Math.min(4, this.B.gente)) : 1, livre = NOMES.filter(x => ![...(s.praca[l]?.gente || []), ...s.gente].some(g => g.nome === x));
     return { nome: o.m === 'aula' ? n > 1 ? 'Professora e alunos' : 'Professora Lúcia' : n > 1 ? 'Família da reza' : this.sorteia(livre.length ? livre : NOMES), n, de: l, para: o.para, fala: o.fala, paga: Math.round(n * (9 + 7 * dist(l, o.para)) * (1 + this.R() * .2)), humor: 1, hora: { m: o.m, h: o.h, t: s.t + o.d } };
   }
+  // turistas e cientistas procuram barco no porto e em Barra Grande, quando você já é conhecido
+  get lugares() { return VILAS; }
+  dist(a, b) { return dist(a, b); }
+  chamarVisita(l, p) {
+    const s = this.s, v = this.vila(l); p.visitas = (p.visitas || []).filter(o => o.some > s.t && o.n <= this.B.gente && (o.visita !== 'expedicao' || this.passa(o.para))); if (!['porto', 'barra'].includes(l) || s.conf[l] < 3) return;
+    const tem = t => p.visitas.some(o => o.visita === t) || s.gente.some(o => o.visita === t), por = (o, h, k, d) => { if (!o) return; v[k] = s.t + d; p.visitas.push({ ...o, some: s.t + h }); };
+    if (!tem('passeio') && !((v.turista ?? 0) > s.t) && this.R() < .7) por(ofertaPasseio(this, l), 1.5, 'turista', 12);
+    if (!tem('expedicao') && !((v.ciencia ?? 0) > s.t) && this.B.gente > 1 && this.B.tanque && this.R() < .6) por(ofertaExpedicao(this, l), 1, 'ciencia', 30);
+  }
+  aceitarVisita(i) {
+    const s = this.s, l = s.praca[s.onde].visitas, o = l?.[i]; if (!o) return 'Já foi'; if (this.aBordo() + o.n > this.B.gente) return 'Não cabe mais gente'; if ((o.q || 0) > this.livre()) return 'O equipamento não cabe no porão'; if (s.gente.some(p => p.visita)) return 'Um grupo de visitantes por vez';
+    l.splice(i, 1); delete o.some; o.ini = s.t; if (o.visita === 'passeio') o.ate = s.t + DURA; s.gente.push(o); return '';
+  }
+  devolverVisita(i) { const s = this.s, o = s.gente[i]; if (!o?.visita || o.de !== s.onde) return; s.gente.splice(i, 1); if (!o.fez) (s.praca[s.onde].visitas ||= []).push({ ...o, viu: o.viu && {}, some: s.t + 1 }); }
+  // o grupo volta para onde embarcou; numa vila que convidou, almoça com a comunidade, que recebe por isso
+  acertarVisitas(l, rec) {
+    const s = this.s; for (const p of s.gente.filter(p => p.visita)) {
+      const k = 'almoco:' + l; if (p.quer?.includes(k) && !p.viu[k]) { p.viu[k] = s.t; this.confiar(l, 1); rec.push({ t: 'Almoço com a comunidade', v: 0, obs: `os visitantes comeram bem e pagaram à vila` }); }
+      if (p.para !== l || !acabou(p, s.t)) continue; const [q, obs, bom] = acerto(p, s.t), v = Math.round(q * (this.tem1('conforto') ? 1.1 : 1)); s.gente.splice(s.gente.indexOf(p), 1); rec.push({ t: p.n > 1 ? `${p.nome} (${p.n})` : p.nome, v, obs }); this.contar(p.visita === 'passeio' ? 'passeios' : 'expedicoes', 1, l); this.confiar(l, bom ? 1.5 : 0);
+    }
+  }
   // quem espera no lugar: a fila cresce com o tempo e com a confiança
   praca(l) {
     const s = this.s, V = VILAS[l], B = this.B, grande = Math.max(1, B.gente / 6), p = s.praca[l] ||= { t: s.t - 99, gente: [], volumes: [], fretes: [] }, dt = s.t - p.t; p.t = s.t;
     const outros = Object.keys(VILAS).filter(x => x !== l && (B.v >= 6 || dist(l, x) < 1.2) && this.passa(x)), longe = () => { const q = outros.map(x => Math.exp(-dist(l, x) / 2.2)); let r = this.R() * q.reduce((a, b) => a + b, 0); return outros.find((x, i) => (r -= q[i]) <= 0) || outros[0]; }, destino = () => { const f = this.festa; if (f && B.v >= 6) { if (f.lugar !== l && this.passa(f.lugar) && this.hora < 21 && this.R() < .7) return f.lugar; if (f.lugar === l && this.hora < 17 && this.R() < .5) return longe(); } if (B.v < 6 && (l === 'porto' && this.passa('sitio') || l === 'sitio') && this.R() < .75) return l === 'porto' ? 'sitio' : 'porto'; const r = this.R(); return l !== 'porto' && r < .6 && outros.includes('porto') ? 'porto' : longe(); };
-    for (const t of ['gente', 'volumes', 'fretes']) p[t] = p[t].filter(o => this.passa(o.para)); const feitas = this.vila(l).feitas.length, max = Math.min(5, V.max + this.nivel(l) + feitas + (this.movimento(l) > 1 ? 1 : 0)), novos = Math.min(max, Math.floor(dt * V.fila * (1 + .2 * feitas) * this.movimento(l) * (this.vila(l).mostra?.ate > s.t ? 1.25 : 1) + this.R())); this.chamadoSaude(l, p);
+    for (const t of ['gente', 'volumes', 'fretes']) p[t] = p[t].filter(o => this.passa(o.para)); const feitas = this.vila(l).feitas.length, max = Math.min(5, V.max + this.nivel(l) + feitas + (this.movimento(l) > 1 ? 1 : 0)), novos = Math.min(max, Math.floor(dt * V.fila * (1 + .2 * feitas) * this.movimento(l) * (this.vila(l).mostra?.ate > s.t ? 1.25 : 1) + this.R())); this.chamadoSaude(l, p); this.chamarVisita(l, p);
     if (dt > 1.5) p.gente = p.gente.filter(() => this.R() > dt / 25);
     if (B.v >= 6 && p.gente.length + p.volumes.length && dt > 1.5) p.gente = p.gente.filter(g => g.n <= B.gente);
     for (let i = 0; i < novos && p.gente.length < max; i++) { const para = destino(), g = grande > 1 && this.R() < .75, n = g ? 2 + Math.floor(this.R() * 3 * grande) : 1, usados = [...p.gente, ...s.gente].map(x => x.nome), nomes = NOMES.filter(x => !usados.includes(x)); p.gente.push({ nome: g ? this.sorteia(GRUPOS) : this.sorteia(nomes.length ? nomes : NOMES), n, de: l, para, fala: this.festa?.lugar === para ? this.sorteia(['Hoje eu não perco essa festa.', 'Estou levando o bolo do leilão.', 'Marquei com a família toda lá.']) : this.sorteia(FALAS[para]), paga: Math.round(n * (this.festa ? 1.15 : 1) * (9 + 7 * dist(l, para)) * (.9 + this.R() * .3)), humor: 1 }); }
@@ -293,10 +315,11 @@ export class Vida {
   // encostar: quem chegou desce e paga
   chegar(l) {
     const s = this.s, rec = []; if (l === 'porto' && s.volumes.some(o => o.frio <= 0)) { s.volumes = s.volumes.filter(o => !(o.frio <= 0)); rec.push({ t: 'Caixa de vacinas', v: 0, obs: 'voltou quente; a secretaria prepara outra' }); } s.onde = s.ultimo = l; this.gelar(l); if (l === 'base') return rec; for (const t of ['volumes', 'gente']) { for (const p of s[t].filter(p => p.saude && p.para === l)) { const [v, obs] = this.entregarSaude(p, l); this.contar(p.n ? 'gente' : 'saude', p.n || 1, l); if (p.n) this.contar('saude', 1); rec.push({ t: p.nome, v, obs }); } s[t] = s[t].filter(p => !(p.saude && p.para === l)); }
-    for (const p of s.gente.filter(p => p.para === l)) { const v = Math.round(p.paga * (.5 + .5 * p.humor) * (this.tem1('conforto') ? 1.1 : 1) * naHora(p, s.t)); rec.push({ t: p.n > 1 ? `${p.nome} (${p.n})` : p.nome, v, obs: p.hora ? { 1.4: `chegou na hora para ${HORA[p.hora.m]}: 40% a mais`, 1: 'chegou um pouco atrasado', .6: `perdeu ${HORA[p.hora.m]}` }[naHora(p, s.t)] : p.humor > .95 ? 'viagem tranquila' : p.humor > .6 ? 'balançou um pouco' : 'chegou assustado' }); this.contar('gente', p.n, l); this.confiar(l, (p.humor > .6 ? .5 : -.5) + (p.hora ? { 1.4: .5, 1: 0, .6: -.5 }[naHora(p, s.t)] : 0)); this.confiar(p.de, .2); }
+    this.acertarVisitas(l, rec); const ficam = s.gente.filter(p => p.visita); s.gente = s.gente.filter(p => !p.visita);
+    for (const p of s.gente.filter(p => p.para === l)) { const v = Math.round(p.paga * (.5 + .5 * p.humor) * (this.tem1('conforto') ? 1.1 : 1) * (p.festa >= 1 ? 1.1 : 1) * naHora(p, s.t)); rec.push({ t: p.n > 1 ? `${p.nome} (${p.n})` : p.nome, v, obs: p.hora ? { 1.4: `chegou na hora para ${HORA[p.hora.m]}: 40% a mais`, 1: 'chegou um pouco atrasado', .6: `perdeu ${HORA[p.hora.m]}` }[naHora(p, s.t)] : p.festa >= 1 && p.humor > .6 ? 'veio dançando: 10% a mais' : p.humor > .95 ? 'viagem tranquila' : p.humor > .6 ? 'balançou um pouco' : 'chegou assustado' }); this.contar('gente', p.n, l); this.confiar(l, (p.humor > .6 ? .5 : -.5) + (p.hora ? { 1.4: .5, 1: 0, .6: -.5 }[naHora(p, s.t)] : 0)); this.confiar(p.de, .2); }
     for (const p of s.volumes.filter(p => p.para === l)) { const ok = s.t <= p.ate; rec.push({ t: p.nome, v: Math.round(p.paga * (ok ? 1 : .5)), obs: ok ? 'no prazo' : 'chegou atrasado' }); this.contar('encomendas', 1, l); this.confiar(l, ok ? 1 : -.5); }
     for (const p of s.fretes.filter(p => p.para === l)) { rec.push({ t: p.nome, v: p.paga, obs: `${p.q} sacas` }); this.contar('sacas', p.q, l); this.confiar(l, 1); }
-    for (const k of ['gente', 'volumes', 'fretes']) s[k] = s[k].filter(p => p.para !== l); const v = rec.reduce((n, r) => n + r.v, 0); s.din += v; s.ganho += v; if (rec.length) s.viagens++;
+    for (const k of ['gente', 'volumes', 'fretes']) s[k] = s[k].filter(p => p.para !== l); const v = rec.reduce((n, r) => n + r.v, 0); s.din += v; s.ganho += v; if (rec.length) s.viagens++; s.gente.push(...ficam);
     if (this.fumo > .2) { this.confiar(l, -.4); rec.push({ t: 'Motor soltando fumaça preta', v: 0, obs: 'o povo reclamou, conserte o motor' }); }
     this.praca(l); this.propor(l); this.ver(l); return rec;
   }
@@ -304,15 +327,19 @@ export class Vida {
   ver(l) { const m = this.s.visto[l] = {}; for (const k in CARGAS) { if (CARGAS[k].v[l]) m[k] = Math.round(this.venda(l, k) / this.estado(k)); } }
   melhor(k, l) { let r = null; for (const o in this.s.visto) { const p = this.s.visto[o][k]; if (o !== l && p && (!r || p > r.p)) r = { l: o, p }; } return r; }
   partir() { this.ver(this.s.onde); this.s.onde = null; }
-  passo(dt, gas, { toca = 0, mato = 0 } = {}) { // dt em segundos; devolve o que merece aviso
+  passo(dt, gas, { toca = 0, mato = 0, raspa = 0 } = {}) { // dt em segundos; devolve o que merece aviso
     const s = this.s, m = dt / 60; if (s.onde) return ''; s.t += m; let av = this.envelhecer(m); const d0 = s.disp; s.disp = Math.max(0, d0 - m / 16 * (this.tem('esperto') ? .5 : 1)); if (d0 >= .3 && s.disp < .3) av = s.marmita ? 'Bateu a fome: a marmita está a bordo' : 'Bateu a fome: pare para comer quando puder'; const h = this.saude(), g = Math.abs(gas), m0 = h.motor;
-    if (this.B.tanque && this.litros > 0) h.motor = Math.max(0, h.motor - m * g * (.011 + (toca > .02 ? .09 : 0) + mato * .06)); if (toca > .1 && g > .5) h.casco = Math.max(0, h.casco - m * (this.tem1('casco') ? .015 : .03)); s.sujeira = Math.min(1, Math.max(0, s.sujeira + m * (this.fumo * g * .06 - .012)));
+    if (this.B.tanque && this.litros > 0) h.motor = Math.max(0, h.motor - m * g * (.011 + Math.max(toca > .02 ? .09 : 0, raspa * .16) + mato * .06)); if (toca > .1 && g > .5) h.casco = Math.max(0, h.casco - m * (this.tem1('casco') ? .015 : .03)); s.sujeira = Math.min(1, Math.max(0, s.sujeira + m * (this.fumo * g * .06 - .012)));
     if (m0 >= .5 && h.motor < .5) av = 'Motor cansado: começou a fumaça preta'; else if (m0 >= .3 && h.motor < .3) av = 'O motor está falhando, procure conserto';
     if (this.B.tanque) { const a = this.litros, d = a - this.B.gasto * (2 - this.forcaMotor) * m * (gas ? .15 + .85 * Math.abs(gas) : .02), T = this.B.tanque; s.tanque[s.barco] = Math.max(0, d); if (a > 0 && d <= 0) av = 'Acabou a gasolina'; else if (a > T * .2 && d <= T * .2) av = 'Tanque na reserva'; }
     if (!av) for (const p of s.gente) if (p.hora) { const f = p.hora.t - s.t, k = f < 0 ? 2 : f < 2 ? 1 : 0; if (k > (p.hora.av || 0)) { p.hora.av = k; av = k === 2 ? `Passou da hora: ${HORA[p.hora.m]} era às ${p.hora.h}h` : `Faltam menos de 2 horas para ${HORA[p.hora.m]} em ${VILAS[p.para].n}`; break; } }
     return av;
   }
-  bater(v) { const s = this.s; if (v < 1.2) return; const h = this.saude(); h.casco = Math.max(0, h.casco - Math.min(.12, (v - .9) * .03) * (this.tem1('casco') ? .5 : 1)); const d = Math.min(.35, (v - .9) * .12); for (const p of s.gente) p.humor = Math.max(0, p.humor - d * (this.tem('calmo') ? .5 : 1) * (this.tem1('conforto') ? .6 : 1)); for (const k in s.carga) if (CARGAS[k].amassa) s.carga[k].vida = Math.max(0, s.carga[k].vida - d); }
+  bater(v) { const s = this.s; if (v < 1.2) return; const h = this.saude(); h.casco = Math.max(0, h.casco - Math.min(.12, (v - .9) * .03) * (this.tem1('casco') ? .5 : 1)); const d = Math.min(.35, (v - .9) * .12); for (const p of s.gente) if (p.eq) p.eq = Math.max(.1, p.eq - d * (this.tem1('conforto') ? .8 : 1.3)); for (const p of s.gente) p.humor = Math.max(0, p.humor - d * (this.tem('calmo') ? .5 : 1) * (this.tem1('conforto') ? .6 : 1)); for (const k in s.carga) if (CARGAS[k].amassa) s.carga[k].vida = Math.max(0, s.carga[k].vida - d); }
+  // ---------- festa a bordo: quem dança uma hora do rio chega contente e paga um pouco mais; com paciente a bordo, não ----------
+  get dancam() { return this.s.gente.reduce((n, p) => n + (p.saude ? 0 : p.n), 0); }
+  podeFestejar() { return this.s.gente.some(p => p.saude === 'paciente') ? 'Tem paciente a bordo: hoje é sem festa' : this.dancam < 4 ? 'Festa pede pelo menos quatro passageiros' : ''; }
+  festejar(dt) { const m = dt / 60; for (const p of this.s.gente) if (!p.saude) { p.festa = (p.festa || 0) + m; p.humor = Math.min(1, p.humor + m * .25); } }
   abastecer(l = Infinity) { const s = this.s, p = this.litro(s.onde); if (!p || !this.B.tanque) return 0; if (this.litros < .5 && s.din < 5) { s.tanque[s.barco] = Math.min(this.B.tanque, 3); return 0; } // fiado para não ficar no prego
     const q = Math.min(l, this.B.tanque - this.litros, s.din / p); if (q <= .01) return 0; s.tanque[s.barco] = this.litros + q; s.din -= q * p; return q; }
   podeTrocar(id) { const B = this.ficha(id); return this.sacas() <= B.cap && this.aBordo() <= B.gente; }

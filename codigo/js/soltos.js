@@ -1,0 +1,154 @@
+// O que anda solto pelo rio e responde a tudo: coisas boiando, folha e fruta que caem, barranco que desaba, meninada na água e pipa.
+import * as T from 'three';
+import { X0, LX, LZ, rng, clamp, centro, inclin, meiaLarg, distIgarape, distFuro } from './rio.js';
+import { pintar, juntar, mat, vidro, arvore } from './mata.js';
+import { VILA } from './vilas.js';
+import { figura } from './casario.js';
+
+const TAU = 6.2832, o = new T.Object3D(), cor = new T.Color(); o.rotation.order = 'YXZ';
+const bola = (r, sx, sy, sz, x, y, z, c, R, d = 1) => pintar(new T.IcosahedronGeometry(r, d).scale(sx, sy, sz).translate(x, y, z), c, .05, R);
+const cil = (a, b, h, n, x, y, z, c, R) => pintar(new T.CylinderGeometry(b, a, h, n).translate(x, y, z), c, .05, R);
+const caixa = (w, h, d, x, y, z, c, R) => pintar(new T.BoxGeometry(w, h, d).translate(x, y, z), c, .06, R);
+// quantos, raio, massa, quanto o vento pega, quanto aparece fora d'água, som da batida
+const TIPO = { coco: [14, .24, 1.6, .25, .06], melancia: [5, .34, 9, .15, .1], bombona: [4, .46, 12, .9, .16, 'boia'], caixote: [4, .5, 14, .6, .12, 'madeira'], tabua: [7, .55, 9, .05, .03, 'madeira'], bola: [3, .3, .5, 1.6, .2], fruta: [22, .19, .7, .1, .04] };
+const FRUTA = ['#e8a02c', '#c8452b', '#f0c23b', '#7a3b8c'];
+
+function modelos(R) {
+  const m = { coco: juntar([bola(.24, 1, .95, 1.2, 0, 0, 0, '#7c9a3c', R), bola(.09, 1, .6, 1, 0, .1, -.24, '#8a5a34', R, 0)]), fruta: bola(.19, 1, .95, 1, 0, 0, 0, '#ffffff', R), bola: juntar([bola(.3, 1, 1, 1, 0, 0, 0, '#f4efe2', R), bola(.31, .99, .28, .99, 0, 0, 0, '#d8342b', R)]) };
+  m.melancia = bola(.34, 1, .92, 1.35, 0, 0, 0, '#3f7d3a', R, 2); { const p = m.melancia.attributes.position, c = m.melancia.attributes.color; for (let i = 0; i < p.count; i += 3) { const a = Math.atan2(p.getY(i) + p.getY(i + 1) + p.getY(i + 2), p.getX(i) + p.getX(i + 1) + p.getX(i + 2)); if (Math.sin(a * 7) > .2) for (let k = 0; k < 3; k++) c.setXYZ(i + k, .36, .55, .16); } }
+  m.bombona = juntar([cil(.36, .36, .95, 9, 0, 0, 0, '#2f6fb8', R), cil(.38, .38, .07, 9, 0, .24, 0, '#4f8fd0', R), cil(.38, .38, .07, 9, 0, -.24, 0, '#4f8fd0', R), cil(.09, .09, .08, 6, .14, .5, 0, '#f1ead8', R)]).rotateX(Math.PI / 2);
+  const cx = [caixa(.8, .1, .8, 0, -.25, 0, '#8a5f38', R)]; for (const s of [-1, 1]) for (const y of [-.12, .14]) cx.push(caixa(.84, .18, .06, 0, y, s * .4, '#c1925a', R), caixa(.06, .18, .84, s * .4, y, 0, '#b0824c', R)); for (let i = 0; i < 5; i++) cx.push(bola(.16, 1, .9, 1, Math.sin(i * 2.4) * .2, .1, Math.cos(i * 2.4) * .2, i % 2 ? '#e8a02c' : '#d8602b', R)); m.caixote = juntar(cx);
+  m.tabua = juntar([caixa(.34, .08, 1.9, 0, 0, 0, '#b98a55', R), caixa(.36, .03, .07, 0, .05, .7, '#6d4a28', R)]); return m;
+}
+
+export class Soltos {
+  constructor(rio, sim, { soar, anel, respingo, peixe, pingo }) {
+    Object.assign(this, { rio, sim, soar, anel, respingo, peixe, pingo }); const R = this.R = rng(9071), M = modelos(R), m = mat({ side: T.DoubleSide }); this.g = new T.Group(); this.p = []; this.tS = 0; this.q = 0;
+    this.im = {}; for (const k in TIPO) { const [n, r, ms, ve, fora, som] = TIPO[k], im = this.im[k] = new T.InstancedMesh(M[k], m, n); im.frustumCulled = false; im.castShadow = im.receiveShadow = true; im.renderOrder = 2; this.g.add(im); for (let i = 0; i < n; i++) { if (k === 'fruta') im.setColorAt(i, cor.set(FRUTA[i % 4])); this.p.push({ k, im, i, r, m: ms, ve, fora, som, e: 'fora', x: 1e6, z: 0, y: 0, vx: 0, vz: 0, vy: 0, a: R() * TAU, w: 0, rx: 0, rz: 0, t: 0, d: 0, f: R() * 9 }); } }
+    this.frutas = this.p.filter(p => p.k === 'fruta');
+    // folhas no ar e torrões de barro
+    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute([0, 0, -.26, -.13, .04, 0, .13, .04, 0, -.13, .04, 0, 0, 0, .26, .13, .04, 0], 3)); fg.computeVertexNormals();
+    this.fo = Array.from({ length: 90 }, () => ({ t: 1, d: 0 })); this.ifo = 0; this.folhas = new T.InstancedMesh(fg, new T.MeshLambertMaterial({ side: T.DoubleSide }), 90); this.to = Array.from({ length: 40 }, () => ({ t: 1, d: 0 })); this.ito = 0; this.torroes = new T.InstancedMesh(bola(.26, 1, .8, 1.1, 0, 0, 0, '#94663a', R, 0), m, 40);
+    for (let i = 0; i < 90; i++) this.folhas.setColorAt(i, cor.set(['#8fae3c', '#c98f2f', '#5f8f37', '#d8b13a', '#6fae45'][i % 5])); for (const q of [this.folhas, this.torroes]) { q.frustumCulled = false; q.castShadow = true; this.g.add(q); }
+    this.tF = 3; this.tV = 0; this.lanche = []; this.barrancos(R); this.meninada(); this.pipas(R);
+  }
+  // ---------- boiando ----------
+  nascer(p, b) { const { R, rio } = this; for (let i = 0; i < 4; i++) { const a = R() * TAU, r = p.d ? 48 + R() * 26 : 12 + R() * 58, x = b.x + Math.sin(a) * r, z = b.z + Math.cos(a) * r; if (x < X0 + 10 || x > X0 + LX - 10 || z < 45 || z > LZ - 45 || rio.prof(x, z) < .8) continue; const [u, v] = rio.corrente(x, z); Object.assign(p, { e: 'agua', x, z, y: 0, vx: u, vz: v, vy: 0, w: 0, t: 0, d: 1, seco: 0 }); return; } }
+  cair(p, x, y, z, vx, vz) { Object.assign(p, { e: 'ar', x, y, z, vx, vz, vy: 0, t: 1, d: 1, seco: 0, w: (this.R() - .5) * 8 }); }
+  boiar(dt, b, K, tempo, corpos, vento, perto) {
+    const { rio, sim, R } = this, N = rio.nivel; this.q++;
+    for (const p of this.p) {
+      const dx = p.x - b.x, dz = p.z - b.z, longe = Math.abs(dx) > 78 || Math.abs(dz) > 78; if (p.e === 'fora' || longe || p.seco > 25) { if (p.k === 'fruta') p.e = 'fora'; else this.nascer(p, b); if (p.e === 'fora' || longe && p.k === 'fruta') { this.some(p); continue; } }
+      p.t += dt;
+      if (p.e === 'ar') { // caindo do galho: na água espirra, na terra quica
+        p.vy -= 9.8 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.rx += p.w * dt; const c = rio.chao(p.x, p.z);
+        if (c < N - .12) { if (p.y < N) { p.e = 'agua'; p.vy = Math.max(p.vy, -4.5) * .35; p.y -= N; p.mo = 0; this.respingo(p.x, p.z, 5, 1.7); this.anel(p.x, p.z, 1.1); this.pingo(p.x, p.z, .4, .035); this.soar('peixe', p.x, p.z, .5); if (p.k === 'fruta' && R() < clamp(.45 + N * .5, 0, .9)) this.lanche.push({ p, t: 2.2 + R() * 3 }); } }
+        else if (p.y < c + p.r) { p.y = c + p.r; if (p.vy < -1.2) { p.vy *= -.35; p.vx *= .6; p.vz *= .6; } else { p.e = 'terra'; p.vx = p.vz = 0; } }
+      } else if (p.e === 'terra') { p.seco += dt; p.y = rio.chao(p.x, p.z) + p.r * .8; if (p.y < N) { p.e = 'agua'; p.y = 0; p.seco = 0; } }
+      else {
+        const [u, v] = rio.corrente(p.x, p.z), pr = rio.prof(p.x, p.z), B = rio.esteira.balanco(p.x, p.z, 0, .6, .7), h0 = B[0]; // desce o lado da onda, como coisa solta de verdade
+        p.vx += ((u - p.vx) * 1.5 + vento[0] * .012 * p.ve - B[2] * 7) * dt; p.vz += ((v - p.vz) * 1.5 + vento[1] * .012 * p.ve + B[1] * 7) * dt; p.w += (B[2] * 3 - p.w * .7) * dt;
+        if (pr < p.r * .6) { const [hx, hz] = rio.rampa(p.x, p.z), f = p.r * .6 - pr; p.vx -= (p.vx * 5 + hx * 14 * f) * dt; p.vz -= (p.vz * 5 + hz * 14 * f) * dt; p.seco += dt; } else p.seco = 0;
+        for (const q of corpos) { // casco, tora, canoa: empurra, afunda um pouco e deixa passar
+          const ex0 = p.x - q.x, ez0 = p.z - q.z, m = q.L + q.W + p.r; if (ex0 > m || ex0 < -m || ez0 > m || ez0 < -m) continue; const al = clamp(ex0 * q.s + ez0 * q.c, -q.L, q.L), ex = ex0 - q.s * al, ez = ez0 - q.c * al, d = Math.hypot(ex, ez) || .02, f = q.W + p.r - d; if (f <= 0) continue;
+          const nx = ex / d, nz = ez / d, vn = (p.vx - q.vx) * nx + (p.vz - q.vz) * nz; p.x += nx * f; p.z += nz * f; if (vn < 0) { const l = ex0 * q.c - ez0 * q.s < 0 ? -1 : 1, e = Math.min(1.5, -vn * .8); /* a proa abre: joga para o lado */ p.vx -= nx * vn * 1.3 - q.c * l * e; p.vz -= nz * vn * 1.3 + q.s * l * e; p.w += (R() - .5) * Math.min(3, -vn * 3); if (vn < -.5 && p.y > -.1) p.vy -= Math.min(1, -vn * .35); if (q.eu) { const J = -vn * p.m / (1 + p.m / K.m); b.vx -= nx * J / K.m; b.vz -= nz * J / K.m; } this.bateu(p, -vn, tempo); }
+        }
+        if ((this.q + p.i) % 3 === 0) for (const f of sim.perto(p.x, p.z, p.r + .4)) { if (f.topo < N - .1 || f.casa) continue; const ax = f.bx - f.ax, az = f.bz - f.az, L = ax * ax + az * az, t = L ? clamp(((p.x - f.ax) * ax + (p.z - f.az) * az) / L, 0, 1) : 0, ex = p.x - f.ax - ax * t, ez = p.z - f.az - az * t, d = Math.hypot(ex, ez) || .02, k = f.r + p.r - d; if (k <= 0) continue; const nx = ex / d, nz = ez / d, vn = p.vx * nx + p.vz * nz; p.x += nx * k; p.z += nz * k; if (vn < 0) { p.vx -= nx * vn * 1.3; p.vz -= nz * vn * 1.3; p.w += vn; } }
+        p.vy += (-p.y * 30 - p.vy * 3) * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.a += p.w * dt; const vr = Math.hypot(p.vx - u, p.vz - v); p.rx += p.k === 'bola' || p.k === 'fruta' || p.k === 'coco' ? vr * dt / p.r : 0; p.h = h0; p.bx = B[1]; p.bz = B[2];
+      }
+      const agua = p.e === 'agua', y = agua ? Math.max(N + p.y + p.fora + p.h + Math.sin(tempo * 1.5 + p.f) * .035, rio.chao(p.x, p.z) + p.r * .5) : p.y, gira = p.k === 'bola' || p.k === 'fruta' || p.k === 'coco'; o.position.set(p.x, y, p.z); o.rotation.set(gira ? p.rx : Math.sin(tempo * 1.2 + p.f) * .08 + (agua ? p.bx * 1.6 : 0), p.a, gira ? 0 : Math.cos(tempo * 1.5 + p.f) * .1 + (agua ? p.bz * 1.6 : 0)); o.scale.setScalar(Math.min(1, p.t * 1.2)); o.updateMatrix(); p.im.setMatrixAt(p.i, o.matrix);
+    }
+    const P = perto; P.length = 0; for (const p of this.p) if (p.e === 'agua') P.push(p); for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) { const a = P[i], c = P[j], dx = a.x - c.x; if (dx > 1.1 || dx < -1.1) continue; const dz = a.z - c.z, d = Math.hypot(dx, dz) || .01, f = a.r + c.r - d; if (f <= 0) continue; const nx = dx / d, nz = dz / d, s = a.m + c.m, vn = (a.vx - c.vx) * nx + (a.vz - c.vz) * nz; a.x += nx * f * c.m / s; a.z += nz * f * c.m / s; c.x -= nx * f * a.m / s; c.z -= nz * f * a.m / s; if (vn < 0) { const J = -vn * 1.3 * a.m * c.m / s; a.vx += nx * J / a.m; a.vz += nz * J / a.m; c.vx -= nx * J / c.m; c.vz -= nz * J / c.m; } } // umas nas outras
+    this.lanche = this.lanche.filter(l => { if ((l.t -= dt) > 0) return l.p.e === 'agua'; if (l.p.e === 'agua' && rio.prof(l.p.x, l.p.z) > .5) { this.peixe(l.p.x, l.p.z); this.anel(l.p.x, l.p.z, 1.6, 2); this.respingo(l.p.x, l.p.z, 6, 1.6); this.pingo(l.p.x, l.p.z, .5, .04); l.p.e = 'fora'; this.some(l.p); this.comidas = (this.comidas || 0) + 1; } return false; });
+    for (const k in this.im) this.im[k].instanceMatrix.needsUpdate = true;
+  }
+  some(p) { o.scale.setScalar(0); o.position.set(0, -99, 0); o.updateMatrix(); p.im.setMatrixAt(p.i, o.matrix); }
+  bateu(p, v, tempo) { if (v < .5 || !p.som || tempo - this.tS < .5) return; this.tS = tempo; this.soar(p.som, p.x, p.z, Math.min(.8, .2 + v * .2)); if (v > 1.2) this.respingo(p.x, p.z, 4, 1.4); }
+  // ---------- árvores ----------
+  tranco(x, z, v) { // alguém bateu: a árvore mais perto treme e solta o que tem
+    let m = null, d = 3.2; for (const f of this.sim.perto(x, z, 3)) if (f.arv) { const q = Math.hypot(f.ax - x, f.az - z) - f.r; if (q < d) { d = q; m = f; } } if (!m) return false; const f = clamp(v * .3, .25, 1); vidro.uTranco.value.set(m.ax, m.az, .035 * f, 0); this.sacudir(m, f, [0, 0]); return true;
+  }
+  sacudir(f, forca, vento) {
+    const { R } = this, y = this.rio.chao(f.ax, f.az), n = 5 + forca * 13 | 0; for (let i = 0; i < n; i++) { const a = R() * TAU, r = .5 + R() * 2.2; Object.assign(this.fo[this.ifo = (this.ifo + 1) % 90], { x: f.ax + Math.sin(a) * r, z: f.az + Math.cos(a) * r, y: y + 3.6 + R() * 2.2, vx: vento[0] * .03, vz: vento[1] * .03, a: R() * TAU, f: R() * 9, t: -R() * .5, d: 12 + R() * 6, e: 'ar' }); }
+    if (R() < .35 + forca * .6) this.fruta(f, 1 + (forca * 2.4 * R() | 0));
+  }
+  fruta(f, n) { const { rio, R } = this, [hx, hz] = rio.rampa(f.ax, f.az), q = Math.hypot(hx, hz) || 1; for (let i = 0; i < n; i++) { const p = this.frutas.find(p => p.e === 'fora') || this.frutas[R() * this.frutas.length | 0], a = R() * TAU, r = 1.4 + R() * 1.1; this.cair(p, f.ax - hx / q * r + Math.sin(a) * .6, rio.chao(f.ax, f.az) + 3.8 + R(), f.az - hz / q * r + Math.cos(a) * .6, -hx / q * (.5 + R()), -hz / q * (.5 + R())); } }
+  beira(b) { const { rio, R } = this, l = []; for (const f of this.sim.perto(b.x, b.z, 38)) if (f.arv && f.r < .5) { const c = rio.chao(f.ax, f.az); if (c > rio.nivel + 2) continue; const [hx, hz] = rio.rampa(f.ax, f.az), q = Math.hypot(hx, hz) || 1; if (rio.prof(f.ax - hx / q * 3, f.az - hz / q * 3) > .2) l.push(f); } return l[R() * l.length | 0]; }
+  voar(dt, b, tempo, forca, vento) {
+    const { rio, R } = this, N = rio.nivel; vidro.uTranco.value.z *= Math.exp(-dt * 1.6);
+    if ((this.tF -= dt) < 0) { const f = this.beira(b); this.tF = (forca > .35 ? 1.2 + R() * 1.6 : 6 + R() * 9); if (f) { if (forca > .35) this.sacudir(f, forca * .45, vento); else this.fruta(f, 1); } }
+    this.fo.forEach((p, i) => { if (p.t < p.d) { p.t += dt; const c = Math.max(rio.chao(p.x, p.z), N); if (p.t > 0 && p.e === 'ar') { p.vx += (vento[0] * .05 - p.vx) * dt; p.vz += (vento[1] * .05 - p.vz) * dt; p.x += (p.vx + Math.sin(tempo * 2.6 + p.f) * .9) * dt; p.z += (p.vz + Math.cos(tempo * 2.1 + p.f) * .9) * dt; p.y -= (1 + Math.sin(tempo * 5.2 + p.f) * .45) * dt; if (p.y < c + .06) { p.e = 'fim'; p.d = p.t + 7; } } else if (p.e === 'fim') { if (c === N) { const [u, v] = rio.corrente(p.x, p.z); p.x += u * dt; p.z += v * dt; } p.y = c + .06; }
+      const ar = p.e === 'ar'; o.position.set(p.x, p.y, p.z); o.rotation.set(ar ? Math.sin(tempo * 5.2 + p.f) * .9 : 0, p.a + (ar ? tempo * 1.4 : 0), ar ? Math.cos(tempo * 4.1 + p.f) * .7 : 0); o.scale.setScalar(p.t < 0 ? 0 : 1.15 * clamp(p.d - p.t, 0, 1)); } else o.scale.setScalar(0); o.updateMatrix(); this.folhas.setMatrixAt(i, o.matrix); }); this.folhas.instanceMatrix.needsUpdate = true;
+  }
+  // ---------- terras caídas ----------
+  // O barranco cede mais na seca, quando fica alto e a corrente come o pé dele, e a onda de barco ajuda.
+  // Fontes: news.mongabay.com/2025/12 (collapses of Amazon riverbanks) e o Serviço Geológico do Brasil sobre o Rio Madeira.
+  barrancos(R) {
+    const { rio } = this; this.bq = []; let ult = [-999, -999]; const G = [0, 1, 2].map(i => this.torrao(R, i)), m = mat({ side: T.DoubleSide }); this.mBar = m; this.gBar = G; this.gArv = arvore(); { const c = pintar(new T.BoxGeometry(8.4, 1.7, .9, 7, 2, 1), '#9a6238', .12, R), p = c.attributes.position; for (let i = 0; i < p.count; i++) { const s = Math.sin(p.getX(i) * 2.3) * .22; p.setXYZ(i, p.getX(i), p.getY(i) + s, p.getZ(i) + s + (p.getY(i) < 0 ? .7 : 0)); } c.computeVertexNormals(); this.gCic = c; } // a parede de barro que fica depois
+    for (let z = 110; z < LZ - 90; z += 9) for (const l of [0, 1]) {
+      if (z - ult[l] < 210) continue; const s = l ? 1 : -1, w = meiaLarg(z); let x = null; for (let d = w * .5; d < w + 26; d += .5) if (rio.chao(centro(z) + s * d, z) > .25) { x = centro(z) + s * d; break; } if (x === null || distIgarape(x, z) < 17 || distFuro(x, z) < 12) continue;
+      const [hx, hz] = rio.rampa(x, z), q = Math.hypot(hx, hz) || 1, ux = -hx / q, uz = -hz / q; if (rio.chao(x + ux * 6, z + uz * 6) > -1.3 || rio.chao(x - ux * 3.2, z - uz * 3.2) < 1.2 || Object.values(VILA).some(v => Math.hypot(v.x - x, v.z - z) < v.frente + 16)) continue;
+      ult[l] = z; this.bq.push({ x, z, a: Math.atan2(ux, uz), ux, uz, lim: .55 + R() * .8, cede: 0, t: -1, g: null });
+    }
+  }
+  torrao(R, i) { // fatia do barranco: camadas de barro, capim em cima e raiz pendurada
+    const W = 2.7, g = new T.BoxGeometry(W * .98, 2.5, 2.9, 3, 4, 2), p = g.attributes.position; const j = new Map(); for (let k = 0; k < p.count; k++) { const key = [0, 1, 2].map(a => p.getComponent(k, a).toFixed(2)).join(); j.has(key) || j.set(key, [(R() - .5) * .34, (R() - .5) * .16, (R() - .5) * .42]); const v = j.get(key), alto = (p.getY(k) + 1.25) / 2.5; p.setXYZ(k, p.getX(k) + v[0], p.getY(k) + v[1], p.getZ(k) + v[2] + (p.getZ(k) > 0 ? alto * .7 - .55 : 0)); }
+    const c = pintar(g, '#94663a', .07, R), q = c.attributes.position, a = c.attributes.color; for (let k = 0; k < q.count; k += 3) { const y = (q.getY(k) + q.getY(k + 1) + q.getY(k + 2)) / 3; cor.set(y > 1.12 ? '#5f8f37' : y > .8 ? '#7a5230' : y > .1 ? '#a8723f' : y > -.6 ? '#94603a' : '#b98a58').offsetHSL(0, 0, (R() - .5) * .05); for (let n = 0; n < 3; n++) a.setXYZ(k + n, cor.r, cor.g, cor.b); }
+    const l = [c]; for (let k = 0; k < 7; k++) { const x = (R() - .5) * W, h = .5 + R() * .9; l.push(pintar(new T.CylinderGeometry(.012, .045, h, 4).translate(0, -h / 2, 0).rotateX(-.25 - R() * .3).translate(x, 1.0, 1.35), '#6e5238', .05, R)); } for (let k = 0; k < 16; k++) { const x = (R() - .5) * W, z = (R() - .5) * 2.6, h = .35 + R() * .45, s = R() * TAU, b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute([x - Math.cos(s) * .07, 1.2, z - Math.sin(s) * .07, x + Math.cos(s) * .07, 1.2, z + Math.sin(s) * .07, x + (R() - .5) * .3, 1.2 + h, z + (R() - .5) * .3], 3)); b.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array(6), 2)); l.push(pintar(b, k % 2 ? '#93bf4a' : '#7bae3f', .06, R)); }
+    return juntar(l).translate((i - 1) * W, 0, 0);
+  }
+  armar(q) { // só existe perto do jogador
+    const g = q.g = new T.Group(); g.position.set(q.x, Math.max(.35, this.rio.chao(q.x - q.ux * 1.6, q.z - q.uz * 1.6) - .85), q.z); g.rotation.y = q.a; const ci = new T.Mesh(this.gCic, this.mBar); ci.position.set(0, .15, -1.35); ci.receiveShadow = true; g.add(ci); this.g.add(g); if (q.t >= 0) return; q.f = this.gBar.map(G => { const m = new T.Mesh(G, this.mBar); m.castShadow = m.receiveShadow = true; g.add(m); return m; }); const v = q.arv = new T.Mesh(this.gArv, this.mBar); v.castShadow = true; v.scale.setScalar(.82); v.position.set(.4, 1.6, -.3); v.rotation.set(.26, .8, 0); g.add(v);
+  }
+  ruir(q) { q.t = 0; q.fez = [0, 0, 0]; this.soar('corda', q.x, q.z, 1); }
+  terras(dt, b, K, tempo, chuva) {
+    const { rio, R } = this, N = rio.nivel;
+    for (const q of this.bq) {
+      const d = Math.hypot(q.x - b.x, q.z - b.z); if (d > 135) { if (q.g) { this.g.remove(q.g); q.g = null; if (q.t >= 0) q.t = 99; } continue; } if (!q.g) this.armar(q); if (q.t > 9) { this.levar(q, dt, tempo); continue; }
+      if (q.t < 0) { if (d > 50 || N > 1.2) continue; const on = Math.abs(rio.esteira.altura(q.x + q.ux * 2.5, q.z + q.uz * 2.5)); q.cede += dt * (.014 + Math.max(0, -N) * .025 + chuva * .025 + on * 4); const aviso = q.cede / q.lim; if (aviso > .6 && R() < dt * 2.5) { this.barro(q, (R() - .5) * 7, 1.4, 1, .25); } if (q.cede > q.lim) this.ruir(q); continue; }
+      q.t += dt; if (q.t < 1.3) { q.arv.rotation.z = Math.sin(q.t * 30) * .02; if (R() < dt * 22) this.barro(q, (R() - .5) * 7.5, 1.5, 1.4, .5); continue; }
+      q.f.forEach((m, i) => { const t = q.t - 1.3 - [.45, 0, .8][i]; if (t < 0) return; const c = Math.min(1.5, t * t * 1.1); m.rotation.x = c; m.position.set(0, -c * 1.25 - Math.max(0, t - 1.1) * 1.1, c * 2.5); m.visible = t < 4.2;
+        if (i === 1 && !q.solta) { q.arv.position.set(.4, 1.6 - c * 1.5, -.3 + c * 3.2); q.arv.rotation.x = Math.min(1.5, .26 + c * 1.1); }
+        if (!q.fez[i] && c > .75) { q.fez[i] = 1; const x = q.x + q.ux * 3.4 + q.uz * (i - 1) * 2.7, z = q.z + q.uz * 3.4 - q.ux * (i - 1) * 2.7; this.respingo(x, z, 18, 3.6); this.anel(x, z, 2.2, 1.9); for (let k = 0; k < 7; k++) this.pingo(x, z, 2, .05, 1); this.soar('mergulho', x, z, 1); this.soar('beira', x, z, 1); const E = rio.esteira; Object.assign(E.l[E.i = (E.i + 1) % E.l.length], { x, z, f: .3, t: 0, quem: q }); E.tem = true; for (let k = 0; k < 6; k++) this.barro(q, (i - 1) * 2.7 + (R() - .5) * 2, .8, 2, 2.2); q.caiu = tempo;
+          const e = Math.hypot(b.x - x, b.z - z); if (e < 16) { const f = .8 * (1 - e / 16) * Math.min(1, 260 / K.m); b.vx += (b.x - x) / e * f; b.vz += (b.z - z) / e * f; b.r += (R() - .5) * f * .3; } } });
+      if (q.t > 2.6 && !q.solta) { q.solta = 1; const v = q.arv, p = v.getWorldPosition(new T.Vector3()); this.g.attach(v); q.b = { x: p.x + q.ux * 2, z: p.z + q.uz * 2, vx: q.ux * .8, vz: q.uz * .8, a: q.a, w: .1, f: R() * 9 }; q.v = v; } if (q.solta) this.levar(q, dt, tempo);
+      if (q.t > 8) q.t = 10;
+    }
+    this.to.forEach((p, i) => { if (p.t < p.d) { p.t += dt; p.vy -= 9.8 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const c = rio.chao(p.x, p.z); if (p.y < N && c < N) { p.d = 0; this.respingo(p.x, p.z, 2, 1.1); if (R() < .4) this.anel(p.x, p.z, .7); } else if (p.y < c + .1) { p.y = c + .1; p.vy = 0; p.vx *= .9; p.vz *= .9; } o.position.set(p.x, p.y, p.z); o.rotation.set(p.t * 5, i, p.t * 3); o.scale.setScalar(p.e * clamp((p.d - p.t) * 2, 0, 1)); } else o.scale.setScalar(0); o.updateMatrix(); this.torroes.setMatrixAt(i, o.matrix); }); this.torroes.instanceMatrix.needsUpdate = true;
+  }
+  barro(q, l, y, f, v) { const { R } = this; Object.assign(this.to[this.ito = (this.ito + 1) % 40], { x: q.x + q.ux * f + q.uz * l, z: q.z + q.uz * f - q.ux * l, y: this.rio.chao(q.x, q.z) + y, vx: q.ux * v * (.5 + R()), vz: q.uz * v * (.5 + R()), vy: v * R() * 1.6, t: 0, d: 3, e: .5 + R() * .9 }); }
+  levar(q, dt, tempo) { // a árvore que veio junto desce o rio, meio afundada
+    const v = q.v, p = q.b; if (!v || !p) return; const { rio } = this, N = rio.nivel, [u, w] = rio.corrente(p.x, p.z), pr = rio.prof(p.x, p.z); p.vx += (u - p.vx) * .5 * dt; p.vz += (w - p.vz) * .5 * dt; if (pr < .9) { const [hx, hz] = rio.rampa(p.x, p.z); p.vx -= hx * 1.6 * dt; p.vz -= hz * 1.6 * dt; } p.w += (u * .03 - p.w * .3) * dt;
+    for (const c of this.corpos) { const dx = p.x - c.x, dz = p.z - c.z, m = c.L + c.W + 2; if (Math.abs(dx) > m || Math.abs(dz) > m) continue; const al = clamp(dx * c.s + dz * c.c, -c.L, c.L), ex = dx - c.s * al, ez = dz - c.c * al, d = Math.hypot(ex, ez) || .02, f = c.W + 1.5 - d; if (f <= 0) continue; const nx = ex / d, nz = ez / d, vn = (p.vx - c.vx) * nx + (p.vz - c.vz) * nz; p.x += nx * f * .5; p.z += nz * f * .5; if (vn < 0) { p.vx -= nx * vn * .9; p.vz -= nz * vn * .9; p.w += (nx * c.c - nz * c.s) * .1; if (c.eu) { const { b, T: K } = this.sim, J = -vn * 45 / K.m; b.vx -= nx * Math.min(J, .5); b.vz -= nz * Math.min(J, .5); } } }
+    p.x += p.vx * dt; p.z += p.vz * dt; p.a += p.w * dt; const k = Math.min(1, dt * 1.6), B = rio.esteira.balanco(p.x, p.z, p.a, 2.5, 1.2); v.position.x += (p.x - Math.sin(p.a) * 2.2 - v.position.x) * k; v.position.z += (p.z - Math.cos(p.a) * 2.2 - v.position.z) * k; v.position.y += (Math.max(N - .15, rio.chao(p.x, p.z)) + B[0] - v.position.y) * k; o.rotation.set(1.45 + B[1], p.a, Math.sin(tempo * .8 + p.f) * .05, 'YXZ'); v.quaternion.slerp(o.quaternion, k);
+    if (Math.hypot(p.x - this.sim.b.x, p.z - this.sim.b.z) > 130) { this.g.remove(v); q.v = null; }
+  }
+  // ---------- meninada ----------
+  meninada() { this.mn = [3, 8, 13].map((i, k) => { const g = figura(i, false); g.scale.setScalar(.74); g.visible = false; this.g.add(g); return { g, k, e: 'fila', t: 1 + k * 1.4, a: 0, c: 0, y: 0 }; }); this.mv = null; }
+  brincar(dt, b, tempo, hora, clima, vilas) {
+    const N = this.rio.nivel; let id = null, m = 72; for (const k in vilas) if (k !== 'base') { const v = vilas[k].v, d = Math.hypot(v.x - b.x, v.z - b.z); if (d < m) { m = d; id = k; } } const pode = id && hora > 7.5 && hora < 17.6 && clima.chuva < .3 && clima.vento < .6; if (id !== this.mv) { this.mv = id; for (const q of this.mn) { q.e = 'fila'; q.t = 1 + q.k * 1.4; q.fora = !pode; } this.lado = 0; if (id) { const v = VILA[id]; for (const s of [1, -1]) { const p = this.rio.prof(...v.mundo(v.terra * .5, s * (v.h + 2.4))); if (p > .95 && p > (this.fu || 0)) { this.lado = s; this.fu = p; } } this.fu = 0; } }
+    if (!id || !this.lado) { for (const q of this.mn) q.g.visible = false; return; } const v = VILA[id], s = this.lado, B = vilas[id].flut.position.y + .48, X = v.terra * .5, [ex, ez] = v.mundo(X, s * (v.h + 2.4)), livre = !this.corpos.some(c => Math.hypot(c.x - ex, c.z - ez) < c.L + 3.2);
+    for (const q of this.mn) { q.t -= dt; const g = q.g; let a = X, c = 0, y = B, rx = 0, ry = v.yaw + (s > 0 ? 0 : Math.PI), some = false;
+      if (q.e === 'fila') { a = X + (q.k - 1) * .62; c = v.h - 2.7; y += Math.abs(Math.sin(tempo * 5 + q.k)) * .06; if (!pode) some = q.fora || (q.fora = q.t < -2); else if (q.t < 0) { q.fora = false; if (livre && !this.mn.some(o => o.e === 'corre' || o.e === 'pula')) { q.e = 'corre'; q.t = .75; } } }
+      if (q.e === 'corre') { const u = 1 - q.t / .75; a = X + (q.k - 1) * .62 * (1 - u); c = v.h - 2.7 + u * 2.6; y += Math.abs(Math.sin(u * 14)) * .12; if (q.t < 0) { q.e = 'pula'; q.t = .95; } }
+      if (q.e === 'pula') { const u = Math.min(1, 1 - q.t / .95), y0 = B, y1 = N - .7; c = v.h - .1 + u * 2.5; y = y0 + (y1 - y0) * u * u + 5.4 * u * (1 - u) * .75; rx = q.k === 1 ? u * TAU : u * .9; if (q.t < 0) { const [x, z] = v.mundo(X, v.h * s + 2.4 * s); this.respingo(x, z, 14, 2.9); this.anel(x, z, 1.5, 1.6); for (let i = 0; i < 3; i++) this.pingo(x, z, .8, .07); this.soar('mergulho', x, z, .8); q.e = 'nada'; q.t = 5.2; this.pulos = (this.pulos || 0) + 1; } }
+      if (q.e === 'nada') { const u = clamp(1 - q.t / 5.2, 0, 1), fundo = Math.max(0, 1 - (5.2 - q.t) * 1.6), g2 = u * Math.PI; a = X + v.terra * (Math.sin(g2) * 1.5 + u * 1.2); c = v.h + 2.4 - u * 1.9 + Math.sin(g2) * .8; y = N - .82 - fundo * .5 + Math.sin(tempo * 5 + q.k) * .05; rx = .25; ry += u > .3 ? Math.PI : u * 10; if (Math.random() < dt * 1.5) { const [x, z] = v.mundo(a, c * s); this.anel(x, z, .7, 1.2); } if (q.t < 0) { q.e = 'sobe'; q.t = .9; } }
+      if (q.e === 'sobe') { const u = clamp(1 - q.t / .9, 0, 1); a = X + v.terra * 1.2 * (1 - u * .3); c = v.h + .5 - u * 1.4; y = N - .82 + (B - N + .82) * Math.min(1, u * 1.6); ry += Math.PI; if (q.t < 0) { q.e = 'fila'; q.t = 1.5 + Math.random() * 4; } }
+      g.visible = !some; if (some) continue; const [x, z] = v.mundo(a, c * s); g.position.set(x, y, z); g.rotation.set(rx, ry, 0, 'YXZ'); }
+  }
+  // ---------- pipa ----------
+  pipas(R) {
+    const { rio } = this; this.pp = []; const cg = (k, r) => { const g = new T.BufferGeometry(), e = .95; g.setAttribute('position', new T.Float32BufferAttribute([0, e, 0, -e * .75, .1, 0, 0, .1, .12, 0, e, 0, 0, .1, .12, e * .75, .1, 0, -e * .75, .1, 0, 0, -e, 0, 0, .1, .12, 0, .1, .12, 0, -e, 0, e * .75, .1, 0], 3)); const c = []; for (const q of [k, r, r, k]) for (let i = 0; i < 3; i++) c.push(...cor.set(q).toArray()); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals(); return g; };
+    const CO = [['#d8342b', '#f0c23b'], ['#2f78c8', '#f4efe2'], ['#2f9a5b', '#f0c23b']]; let n = 0;
+    for (const id of ['porto', 'boa', 'barra', 'roca']) { const v = VILA[id]; let m = null; for (let i = 0; i < 400; i++) { const a = v.terra * (3.5 + R() * 9), b = (R() - .5) * v.frente * 1.7, [x, z] = v.mundo(a, b), c = rio.chao(x, z); if (c < .75 || c > 2.6) continue; let d = 99; for (const f of this.sim.fixos) if (f.casa || f.arv) d = Math.min(d, Math.hypot(f.ax - x, f.az - z) - f.r); if (!m || Math.min(d, 6) + b * .02 > m.d) m = { x, z, c, d: Math.min(d, 6) + b * .02 }; } if (!m) continue;
+      const h = figura(5 + n * 4, false); h.scale.setScalar(.8); h.position.set(m.x, m.c, m.z); const p = new T.Mesh(cg(...CO[n % 3]), new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: '#2a2620' })); p.castShadow = true; const lg = new T.BufferGeometry(); lg.setAttribute('position', new T.BufferAttribute(new Float32Array(30), 3)); const li = new T.Line(lg, new T.LineBasicMaterial({ color: '#fdf8ea', transparent: true, opacity: .75 })), rg = new T.BufferGeometry(); rg.setAttribute('position', new T.BufferAttribute(new Float32Array(10 * 9), 3)); const ra = new T.Mesh(rg, new T.MeshBasicMaterial({ color: CO[n % 3][1], side: T.DoubleSide })); for (const q of [li, ra]) q.frustumCulled = false; const g = new T.Group(); g.add(h, p, li, ra); g.visible = false; this.g.add(g); this.pp.push({ g, h, p, li, ra, x: m.x, y: m.c + 1.1, z: m.z, P: new T.Vector3(m.x + 3, m.c + 9, m.z), V: new T.Vector3(), r: Array.from({ length: 6 }, () => new T.Vector3(m.x + 3, m.c + 8, m.z)), f: n * 3, rio: Math.atan2(-v.terra * v.c, v.terra * v.s) }); n++; }
+  }
+  empinar(dt, b, tempo, hora, clima, vento) { // o vento sustenta, a linha segura; sem vento ela desce, na chuva ninguém solta pipa
+    for (const q of this.pp) { const on = Math.hypot(q.x - b.x, q.z - b.z) < 95 && hora > 8 && hora < 17.8 && clima.chuva < .15 && clima.vento < .7; q.g.visible = on; if (!on) continue; const w = Math.hypot(...vento), rj = .75 + .35 * Math.sin(tempo * .5 + q.f) + .15 * Math.sin(tempo * 1.7 + q.f), ang = w > 2 ? Math.atan2(vento[0], vento[1]) : q.rio + Math.sin(tempo * .07 + q.f) * .8, f = (3.4 + clima.vento * 5) * rj, ax = Math.sin(ang + Math.sin(tempo * .9 + q.f) * .35) * f, az = Math.cos(ang + Math.sin(tempo * .9 + q.f) * .35) * f, n = Math.ceil(dt / .02), h = dt / n, L = 12.5;
+      for (let i = 0; i < n; i++) { const { P, V } = q; V.x += (ax - V.x * 1.1) * h; V.z += (az - V.z * 1.1) * h; V.y += ((P.y > q.y + 11.5 ? 0 : f * 1.9) - 3.2 - V.y * 1.2) * h; P.addScaledVector(V, h); if (P.y < q.y + 5) { P.y = q.y + 5; V.y = Math.max(0, V.y); } const dx = P.x - q.x, dy = P.y - q.y, dz = P.z - q.z, d = Math.hypot(dx, dy, dz); if (d > L) { const k = L / d; P.set(q.x + dx * k, q.y + dy * k, q.z + dz * k); const vn = (V.x * dx + V.y * dy + V.z * dz) / d; if (vn > 0) { V.x -= dx / d * vn; V.y -= dy / d * vn; V.z -= dz / d * vn; } }
+        let a = P; for (const r of q.r) { r.x += ax * .22 * h; r.z += az * .22 * h; r.y -= 1.6 * h; const ex = r.x - a.x, ey = r.y - a.y, ez = r.z - a.z, e = Math.hypot(ex, ey, ez) || .01, k = (a === P ? .95 : .55) / e; r.set(a.x + ex * k, a.y + ey * k, a.z + ez * k); a = r; } }
+      const { P, V } = q, ru = Math.atan2(q.x - P.x, q.z - P.z); q.p.position.copy(P); q.p.rotation.set(.55, ru, clamp((V.x * Math.cos(ru) - V.z * Math.sin(ru)) * -.35, -.9, .9) + Math.sin(tempo * 2.3 + q.f) * .12, 'YXZ'); q.h.rotation.y = ru + Math.PI;
+      const l = q.li.geometry.attributes.position; for (let i = 0; i < 10; i++) { const u = i / 9; l.setXYZ(i, q.x + (P.x - q.x) * u, q.y + (P.y - q.y) * u - Math.sin(u * Math.PI) * .7, q.z + (P.z - q.z) * u); } l.needsUpdate = true; const t = q.ra.geometry.attributes.position; let a = q.r[0]; for (let i = 1; i < 6; i++) { const c = q.r[i], W = .13; t.setXYZ(i * 6 - 6, a.x - W, a.y, a.z); t.setXYZ(i * 6 - 5, a.x + W, a.y, a.z); t.setXYZ(i * 6 - 4, c.x + W, c.y, c.z); t.setXYZ(i * 6 - 3, a.x - W, a.y, a.z); t.setXYZ(i * 6 - 2, c.x + W, c.y, c.z); t.setXYZ(i * 6 - 1, c.x - W, c.y, c.z); a = c; } t.needsUpdate = true; }
+  }
+  atualizar(dt, b, K, tempo, corpos, clima, hora, vento, vilas) { dt = Math.min(dt, .05); this.corpos = corpos; this.boiar(dt, b, K, tempo, corpos, vento, this.P_ ||= []); this.voar(dt, b, tempo, clima.vento, vento); this.terras(dt, b, K, tempo, clima.chuva); this.brincar(dt, b, tempo, hora, clima, vilas); this.empinar(dt, b, tempo, hora, clima, vento); }
+}

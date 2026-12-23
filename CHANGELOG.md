@@ -8,6 +8,45 @@ Como o número anda:
 - **beta**: todo o conteúdo dentro, só polimento;
 - **1.0**: o lançamento.
 
+## Alfa 0.1.6 (23 de dezembro de 2026)
+
+Reúne as versões 0.1.1 a 0.1.6, que não saíram em separado. A sua partida continua valendo.
+
+- **Margens, praias e bancos de areia.** O barco pesado agora deita na margem pelo lado, inclina e raspa. No
+  barco de linha, no recreio e na balsa, segure Q ou E perto do raso, ou os botões de vara: a tripulação
+  empurra o fundo. Com ré junto, sai mais depressa.
+- **Motor suspenso.** Na rabeta e na voadeira, Z levanta o motor para passar no raso. Abaixado e desligado,
+  ele ainda governa um pouco, mas pega no fundo. Suspenso, o barco só vai no remo, na vara e na correnteza.
+- **Leme sem motor.** Batelão, barco de linha, recreio e balsa têm leme de verdade: com o motor parado, ele
+  vira o barco enquanto houver água passando.
+- **Âncora e poita.** X segura o barco em qualquer ponto do rio. O cabo afrouxa e estica, e o barco gira com
+  a correnteza. X de novo recolhe.
+- **Rádio de bordo.** O batelão, o barco de linha, o recreio e a balsa têm rádio: tecnobrega, brega,
+  beiradão, forró, toada de boi e carimbó. Fica na folha Barco, ou nas teclas N e V.
+- **Festa a bordo.** No recreio e no barco de linha, com pelo menos quatro passageiros, dá para fazer festa.
+  A turma dança, chega contente e paga um pouco mais. Os bichos se afastam do barulho, e com paciente a
+  bordo não tem festa. Tecla J.
+- **Radinho nas vilas.** De vez em quando, um radinho de pilha toca numa casa quando você passa.
+- **A trilha escuta o rio.** A música abre quando o barco desliza, fica calma na deriva comprida e se cala
+  quando é hora de ouvir. Entrou uma música nova, À toa.
+- **Pescaria.** Na montaria ou na canoa de rabeta, aperte P. Em dupla, você rema e segura a canoa enquanto o
+  parceiro joga a tarrafa da proa. Sozinho, pare o barco e lance a linha de mão ou o caniço. O peixe é para
+  comer ou dar para a vila, e o defeso vale.
+- **Botões de toque de volta.** No celular, os botões de remo e motor estavam sumindo da tela. Voltaram.
+- **Um rio mais vivo.** Cocos, melancias, tambores e caixotes descem a correnteza e saem do caminho do
+  casco. As árvores balançam e soltam frutas, que os peixes vêm comer. Na seca, o barranco pode desabar e
+  levantar onda. A meninada pula do flutuante e empina pipa.
+- **Fumaça nova.** A fumaça do motor e dos fogões agora é feita de pedaços facetados, que giram, crescem e
+  se partem. A cor continua mostrando como está o motor.
+- **Visitantes no rio.** Leve turistas para ver os bichos, devagar, e cientistas a lugares afastados, onde é
+  preciso parar o barco e esperar. Quem já é conhecido no porto e em Barra Grande recebe os convites.
+- **Caderno de bichos.** No calendário, um caderno guarda cada bicho que você viu de perto. São quinze.
+- **O jogo vira aplicativo.** Em gamestudio42.com.br/wakalaki, toque em Instalar: o WAKALAKI ganha um ícone
+  no computador, no tablet ou no celular, abre em tela inteira e funciona sem internet.
+- **Cordas, boias e redes.** O cabo do reboque afrouxa, boia e estica de verdade, e arrebenta se você
+  insistir com o tronco enganchado. Boias, malhadeiras, pescadores, troncos e barcos amarrados sentem o
+  empurrão uns dos outros.
+
 ## Alfa 0.1.0 (23 de dezembro de 2026)
 
 A primeira versão alpha, feita a partir do protótipo 30. O jogo ainda está em construção: preços, regras e

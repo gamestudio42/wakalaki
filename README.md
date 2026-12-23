@@ -17,15 +17,15 @@
   You start with a small paddle canoe and R$ 60. Take passengers, parcels and cargo between
   riverside villages, read the current and the sandbanks, buy bigger boats, build your own
   landing and watch the villages grow with what you bring. Low-poly 3D, inspired by the
-  Madeira river. In Portuguese. Nothing to install.
+  Madeira river. In Portuguese. Play in the browser, or install it and play offline.
 </p>
 
 <p align="center">
   <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
 </p>
 
-> **Alpha 0.1.0.** The first public alpha: the campaign, now without an end, and the free ride are
-> both open, on 4 km of river with seven places. Prices and balance are still being tested, and
+> **Alpha 0.1.6.** Fishing, an on-board radio, anchors, visitors and a game you can install. The
+> campaign, which has no end, and the free ride are both open, on 4 km of river with seven places. Prices and balance are still being tested, and
 > things may change or break.
 
 ## Manual
@@ -81,8 +81,10 @@ The river almanac: seasons, festivals, market day and the moon.
   arrive on time.
 - **Your boat, your way.** Fit a stronger engine, a bigger tank, a tougher hull, cushions or a
   searchlight, and save the routes you like for the compass to follow.
+- **Fish, look and listen.** Fish with a partner or alone, take tourists and scientists to see the
+  animals, fill the animal notebook, and tune the on-board radio.
 - **Everything moves.** Herons, macaws, dolphins, caimans, children, smoke and lanterns. No
-  animal is hunted and none attacks you.
+  animal is hunted and none attacks you; fishing follows the closed season.
 - **No game over.** You make mistakes and carry on.
 
 ## Play
@@ -90,17 +92,25 @@ The river almanac: seasons, festivals, market day and the moon.
 Open **[gamestudio42.github.io/wakalaki](https://gamestudio42.github.io/wakalaki/)**, or download
 [jogar.html](jogar.html) and double-click it: the whole game is in that file and works offline.
 
+To install it, open the link above and press **Instalar**. The game gets an icon on the computer, tablet
+or phone, opens full screen and works without internet. On iPhone, iPad and Safari for Mac, the button
+shows the steps.
+
 | Action | How |
 | --- | --- |
 | Steer | `W` `A` `S` `D` or the arrows |
-| Paddle left, right | `Q`, `E`: press, then release to pull; `Shift` paddles backwards |
+| Paddle left, right | `Q`, `E`: press, then release to pull; `Shift` paddles backwards. On big boats, the crew pushes with poles |
+| Lift or lower the engine | `Z`, on the rabeta canoe and the speedboat |
+| Drop or raise the anchor | `X` |
 | Tie up, cast off | `Space`, near a landing |
 | Lasso a drifting log | `G` |
+| Fish, or stop fishing | `P` |
 | Eat the packed meal | `F` |
 | Call a tow (campaign) | `R` |
 | Change boat (free ride) | `B` |
 | Almanac, menu | `L`, `H` |
 | Camera | Drag to turn, wheel to zoom, `C` to fix |
+| On-board radio, next station, party on board | `N`, `V`, `J` |
 | Sound | `M` |
 
 On a touch screen the same actions are on-screen buttons.
@@ -132,6 +142,7 @@ Requires Node.js 22+.
 cd codigo
 npm install
 npm run montar   # writes ../jogar.html
+npm run site     # writes ../_site, the installable version for the public link
 ```
 
 `jogar.html` is generated from `codigo/index.html`, `codigo/js/` and three.js: edit the source, never

@@ -9,7 +9,7 @@ const campo = `uniform sampler2D tCampo; uniform float uNivel,uForca;
 vec4 lerCampo(vec2 p){ return texture2D(tCampo,((p-vec2(${X0}.,0.))/2.+.5)/vec2(${NX}.,${NZ}.)); }`;
 
 const SIM = `precision highp float; varying vec2 vUv; uniform sampler2D tAnt,tRuido; uniform vec2 uCentro,uDesl; uniform float uPx,uDt,uT,uOnda;
-uniform vec4 uRemo,uCasco,uForma,uBarco,uMotor,uCap[${CAP}],uCapP[${CAP}],uReb[${REBOJOS.length}]; ${campo}
+uniform vec4 uQueda; uniform vec4 uRemo,uCasco,uForma,uBarco,uMotor,uCap[${CAP}],uCapP[${CAP}],uReb[${REBOJOS.length}]; ${campo}
 void main(){
   vec2 p=uCentro+(vUv-.5)*${JAN}.; vec4 f=lerCampo(p); float prof=uNivel-f.r; vec2 vel=f.gb*uForca;
   vec2 uv=vUv+uDesl-vel*uDt/${JAN}.; vec4 c=texture2D(tAnt,uv);
@@ -31,9 +31,10 @@ void main(){
   esp+=proa*smoothstep(1.8,6.,av)*.16;
   vec2 pm=(r+fr*uCasco.z)/clamp(wr*.75,1.,2.6); esp+=exp(-dot(pm,pm)/.3)*abs(uMotor.x)*(.045+.13*smoothstep(1.,4.5,av)); v+=(ru-.5)*exp(-dot(pm,pm)/.6)*abs(uMotor.x)*.03*uOnda;
   if(uRemo.z>0.){ vec2 q=p-uRemo.xy; float D=dot(q,q); esp+=exp(-D/.07)*uRemo.z*.16; v+=(exp(-D/.3)-.5*exp(-D/.6))*uRemo.z*uRemo.w*.012*uOnda; } // pá ou vara na água
+  float lama=0.; if(uQueda.w!=0.){ vec2 q=p-uQueda.xy; float D=dot(q,q)/(uQueda.z*uQueda.z); v-=abs(uQueda.w)*(exp(-D)-.25*exp(-D*.25))*uOnda; esp+=exp(-D*.9)*abs(uQueda.w)*(uQueda.w<0.?3.:2.); lama=uQueda.w<0.?exp(-D*.5)*.22:0.; } // o que cai na água: positivo é coisa, negativo é barranco, que turva
   float raso=smoothstep(uCasco.w+1.16,uCasco.w+.26,prof)*smoothstep(.03,.15,prof), grao=smoothstep(.3,.7,texture2D(tRuido,p*.21+uT*.13).r); // a hélice revira o fundo; a vara levanta um tufo
   areia+=exp(-dot(pm,pm)/1.3)*abs(uMotor.x)*raso*grao*.22;
-  if(uRemo.z>0.){ vec2 q=p-uRemo.xy; areia+=exp(-dot(q,q)/.1)*raso*uRemo.z*.05; }
+  areia+=lama; if(uRemo.z>0.){ vec2 q=p-uRemo.xy; areia+=exp(-dot(q,q)/.1)*raso*uRemo.z*.05; }
   for(int i=0;i<${CAP};i++){ vec4 k=uCap[i],q=uCapP[i]; if(q.x<=0.) continue;
     vec2 ab=k.zw-k.xy,pa=p-k.xy; float t=clamp(dot(pa,ab)/max(dot(ab,ab),1e-4),0.,1.),D=length(pa-ab*t)-q.x;
     solido=max(solido,step(D,0.)*q.y); float b=smoothstep(.6,0.,abs(D)); esp+=b*q.z*smoothstep(.45,.75,ru)*.05; v+=b*q.z*(ru-.5)*.006; }
@@ -133,9 +134,9 @@ export class Agua {
     this.tCampo = new T.DataTexture(this.dados, NX, NZ, T.RGBAFormat, T.HalfFloatType); this.tCampo.magFilter = this.tCampo.minFilter = T.LinearFilter;
     this.versao = -1; const ruido = texRuido(), com = { tCampo: { value: this.tCampo }, uNivel: { value: 0 }, uForca: { value: 1 }, uT: { value: 0 }, uCentro: { value: new T.Vector2() }, tRuido: { value: ruido }, uCasco: { value: new T.Vector4() }, uForma: { value: new T.Vector4() }, uBarco: { value: new T.Vector4() } }; this.com = com;
     const v4 = n => Array.from({ length: n }, () => new T.Vector4());
-    this.su = { ...com, tAnt: { value: null }, uDesl: { value: new T.Vector2() }, uPx: { value: 0 }, uDt: { value: 1 / 60 }, uOnda: { value: 1 }, uMotor: { value: new T.Vector4() }, uRemo: { value: new T.Vector4() }, uCap: { value: v4(CAP) }, uCapP: { value: v4(CAP) }, uReb: { value: REBOJOS.map(r => new T.Vector4(...r)) } };
+    this.su = { ...com, tAnt: { value: null }, uDesl: { value: new T.Vector2() }, uPx: { value: 0 }, uDt: { value: 1 / 60 }, uOnda: { value: 1 }, uMotor: { value: new T.Vector4() }, uRemo: { value: new T.Vector4() }, uQueda: { value: new T.Vector4() }, uCap: { value: v4(CAP) }, uCapP: { value: v4(CAP) }, uReb: { value: REBOJOS.map(r => new T.Vector4(...r)) } };
     this.cenaS = new T.Scene(); this.camS = new T.Camera(); const q = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: this.su, vertexShader: quad, fragmentShader: SIM, depthTest: false, depthWrite: false })); q.frustumCulled = false; this.cenaS.add(q);
-    this.casco(FROTA.rabeta); this.resolucao(512);
+    this.quedas = []; this.casco(FROTA.rabeta); this.resolucao(512);
     const cor = c => ({ value: new T.Color(c) });
     this.mu = { ...T.UniformsUtils.clone(T.UniformsLib.lights), ...com, tSim: { value: null }, uSol: { value: sol }, uModo: { value: 0 }, uLuz: { value: new T.Color('#fff') }, uLua: { value: new T.Vector4() }, uLamp: { value: v4(3) }, uNub: { value: 0 }, uChuva: { value: 0 }, uVento: { value: 0 }, uNev: { value: new T.Vector2(110, 230) }, uCeu: cor('#cfe3dc'), uRaso: cor('#dca75a'), uFundo: cor('#7d5526'), uPretaR: cor('#7a4a1e'), uPretaF: cor('#17211c'), uEsp: cor('#fff6e2'), uNevoa: cor(nevoa), uAreia: cor('#c08a48') };
     this.malha = new T.Mesh(new T.PlaneGeometry(256, 256, 200, 200).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms: this.mu, vertexShader: VERT, fragmentShader: FRAG, transparent: true, lights: true, depthWrite: false }));
@@ -146,13 +147,14 @@ export class Agua {
     this.rt?.forEach(r => r.dispose()); this.n = n;
     this.rt = [0, 1].map(() => new T.WebGLRenderTarget(n, n, { type: T.HalfFloatType, depthBuffer: false })); this.su.uPx.value = 1 / n; this.limpo = false;
   }
+  pingo(x, z, raio, f, lama) { if (this.quedas.length < 40) this.quedas.push([x, z, raio, lama ? -f : f]); } // a água afunda ali e devolve em anel
   passo(R, sim, t, obst) { // um passo fixo de 1/60 s
     const { su, com, rio } = this, b = sim.b, px = JAN / this.n;
     if (this.versao !== rio.versao) { this.versao = rio.versao; for (const [ja, jb] of rio.faixas.splice(0)) for (let i = ja * NX; i < jb * NX; i++) { this.dados[i * 4 + 1] = this.h(rio.u[i]); this.dados[i * 4 + 2] = this.h(rio.v[i]); } this.tCampo.needsUpdate = true; }
     const cx = Math.round(b.x / px) * px, cz = Math.round(b.z / px) * px, c = com.uCentro.value; su.uDesl.value.set((cx - c.x) / JAN, (cz - c.y) / JAN); c.set(cx, cz);
     com.uNivel.value = rio.nivel; com.uForca.value = rio.forca; com.uT.value = t; com.uBarco.value.set(b.x, b.z, b.yaw, b.uf); com.uCasco.value.w = sim.T.calado; su.uMotor.value.set(b.gas, Math.abs(b.ul), 0, 0); su.uOnda.value = sim.cfg.ondas;
     for (let i = 0; i < CAP; i++) { const o = obst[i]; if (o) { su.uCap.value[i].set(o.ax, o.az, o.bx, o.bz); su.uCapP.value[i].set(o.r, o.solido, o.esp, 0); } else su.uCapP.value[i].x = 0; }
-    const alvo = R.getRenderTarget();
+    const cai = this.quedas.shift(); cai ? su.uQueda.value.set(...cai) : su.uQueda.value.w = 0; const alvo = R.getRenderTarget();
     if (!this.limpo) { const k = R.getClearColor(new T.Color()).clone(), a = R.getClearAlpha(); R.setClearColor(0, 0); for (const r of this.rt) { R.setRenderTarget(r); R.clear(); } R.setClearColor(k, a); this.limpo = true; }
     su.tAnt.value = this.rt[0].texture; R.setRenderTarget(this.rt[1]); R.render(this.cenaS, this.camS); R.setRenderTarget(alvo); this.rt.reverse(); this.mu.tSim.value = this.rt[0].texture;
     this.malha.position.set(Math.round(b.x / 1.28) * 1.28, 0, Math.round(b.z / 1.28) * 1.28);

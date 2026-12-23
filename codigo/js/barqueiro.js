@@ -9,9 +9,9 @@ const a_ = V(), b_ = V(), c_ = V(), X = V(), Z = V(), M = new T.Matrix4();
 
 export class Barqueiro {
   // op: o = [altura, avanço] do assento, W = meia boca, remo = tem remo, joelho = sem rabeta na mão, vara = [x, z] de onde ela fica guardada
-  constructor(casco, add0, { o = [0, 0], W = .62, remo = true, joelho = false, vara = [-.2, 2.25] } = {}) {
+  constructor(casco, add0, { o = [0, 0], W = .62, remo = true, joelho = false, vara = [-.2, 2.25], comp = VARA, fundo = 2.2, cor = '#f3efe4' } = {}) { this.comp = comp; this.fundo = fundo; this.x = 0;
     const barco = new T.Group(); casco.add(barco); barco.position.set(0, o[0], o[1]); const add = (g, c, x, y, z, pai = barco) => add0(g, c, x, y, z, pai);
-    this.barco = barco; this.o = o; this.W = W; this.joelho = joelho; const cil = (r0, r1) => new T.CylinderGeometry(r1, r0, 1, 6).translate(0, .5, 0), PELE = '#8a5a3a', CALCA = '#33506b', CAMISA = '#f3efe4';
+    this.barco = barco; this.o = o; this.W = W; this.joelho = joelho; const cil = (r0, r1) => new T.CylinderGeometry(r1, r0, 1, 6).translate(0, .5, 0), PELE = '#8a5a3a', CALCA = '#33506b', CAMISA = cor;
     this.tronco = new T.Group(); barco.add(this.tronco); const t = this.tronco; t.rotation.order = 'YXZ';
     add(new T.BoxGeometry(.36, .2, .28), CALCA, 0, .02, 0, t); add(new T.BoxGeometry(.42, .48, .25), CAMISA, 0, .34, 0, t); add(new T.CylinderGeometry(.06, .07, .12, 6), PELE, 0, .62, 0, t);
     add(new T.IcosahedronGeometry(.15, 1), PELE, 0, .76, .02, t); add(new T.CylinderGeometry(.33, .35, .035, 9), '#e8c977', 0, .85, .02, t); add(new T.CylinderGeometry(.13, .17, .15, 8), '#e8c977', 0, .93, .02, t);
@@ -21,7 +21,7 @@ export class Barqueiro {
     this.remo = new T.Group(); barco.add(this.remo); const pa = new T.Shape(); // um pouco maior que o real, para ler bem da câmera alta
     pa.moveTo(0, 0); pa.bezierCurveTo(.13, .03, .19, .2, .16, .36); pa.bezierCurveTo(.13, .5, .03, .54, .025, .6); pa.lineTo(-.025, .6); pa.bezierCurveTo(-.03, .54, -.13, .5, -.16, .36); pa.bezierCurveTo(-.19, .2, -.13, .03, 0, 0);
     add(new T.ExtrudeGeometry(pa, { depth: .03, bevelEnabled: false, curveSegments: 5 }).translate(0, 0, -.015).scale(1.25, 1.1, 1.3), '#e08a35', 0, 0, 0, this.remo); add(new T.CylinderGeometry(.036, .04, 1.05, 6), '#dba561', 0, 1.07, 0, this.remo); add(new T.BoxGeometry(.18, .05, .05), '#a5652c', 0, REMO, 0, this.remo);
-    this.vara = new T.Group(); barco.add(this.vara); add(new T.CylinderGeometry(.036, .048, VARA, 6), '#e3c17c', 0, VARA / 2, 0, this.vara);
+    this.vara = new T.Group(); barco.add(this.vara); add(new T.CylinderGeometry(.036, .048, comp, 6), '#e3c17c', 0, comp / 2, 0, this.vara);
     const guardado = (p, d) => ({ p, d, p0: p.clone(), d0: d.clone() });
     this.gR = guardado(V(.27, .39, .62), V(-.03, .015, -1)); this.gV = guardado(V(vara[0], .42, vara[1]), V(-.05, 0, -1)); this.gR.d0.normalize(); this.gV.d0.normalize();
     this.remo.visible = remo; this.pe = 0; this.usa = 0; this.inc = 0; this.torce = 0; this.fincada = null; this.lado = 1; this.ponta = V(); this.dir = V(0, 1, 0);
@@ -43,7 +43,7 @@ export class Barqueiro {
     // para onde vai a ponta e onde fica a mão de cima (remo) ou o meio das mãos (vara)
     const ponta = V(), mao = V(); const volta = smooth(PUXA[1], 1, p), ida = q ? smooth(0, PUXA[0], p) : 0;
     if (vara) {
-      const px = l * (this.W + .1), chao = clamp(rio.prof(b.x + Math.sin(b.yaw) * (this.o[1] - 1.8), b.z + Math.cos(b.yaw) * (this.o[1] - 1.8)), .1, 2.2) + this.o[0];
+      const px = l * (this.W + .1), chao = clamp(rio.prof(b.x + Math.sin(b.yaw) * (this.o[1] - 1.8) + Math.cos(b.yaw) * this.x * 1.15, b.z + Math.cos(b.yaw) * (this.o[1] - 1.8) - Math.sin(b.yaw) * this.x * 1.15), .1, this.fundo) + this.o[0];
       mao.set(l * .3, quadril.y + .42 - .2 * k, quadril.z + (q?.re ? .3 - .1 * k : .42 - .3 * k));
       if (dentro) { // a ponta fica parada no fundo enquanto a canoa anda
         if (!this.fincada) this.fincada = this.barco.localToWorld(V(px, -chao, quadril.z + (q.re ? .95 : -.1))); ponta.copy(this.fincada); this.barco.worldToLocal(ponta);
@@ -65,7 +65,7 @@ export class Barqueiro {
     const t = this.tronco; t.position.copy(quadril); t.rotation.set(this.inc, this.torce, 0); t.updateMatrix();
     for (const B of this.bracos) {
       const mesmo = B.l === l, ombro = V(B.l * .22, .5, 0).applyMatrix4(t.matrix), livre = B.l > 0 ? V(.17, quadril.y + .17, quadril.z + .36) : this.joelho ? V(-.17, quadril.y + .17, quadril.z + .36) : V(-.04, .74, -2.62); // mão esquerda no joelho, direita na rabeta
-      const alt = vara ? clamp(Dm + (mesmo ? -.22 : .22), .3, VARA - .05) : mesmo ? .78 : REMO, pega = V().copy(g.p).addScaledVector(g.d, alt), m = livre.lerp(pega, this.usa); B.m.copy(m); B.mao.position.copy(m);
+      const alt = vara ? clamp(Dm + (mesmo ? -.22 : .22), .3, this.comp - .05) : mesmo ? .78 : REMO, pega = V().copy(g.p).addScaledVector(g.d, alt), m = livre.lerp(pega, this.usa); B.m.copy(m); B.mao.position.copy(m);
       this.membro(B.cima, B.baixo, ombro, m, .31, .31, a_.set(B.l * .8, -1, -.35).clone());
     }
     for (const P of this.pernas) { const pe = V(P.l * .15, .15, -1.52 - .2 * this.pe); P.pe.position.set(pe.x, .13, pe.z + .05); this.membro(P.cima, P.baixo, V(P.l * .1, quadril.y, quadril.z), pe, .42, .42, V(P.l * .25, .5, 1)); }

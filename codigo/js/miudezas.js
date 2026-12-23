@@ -63,11 +63,12 @@ export class Boiando {
     const m = mat({ side: T.DoubleSide }), T_ = [['folha', folha, 190, ['#8fae3c', '#c98f2f', '#5f8f37', '#b5642a', '#d8b13a', '#8c3f24']], ['petala', petala, 22, ['#f4c1d6', '#f7e58a', '#ffffff']], ['graveto', graveto, 30, ['#ffffff', '#c9b79c']], ['tufo', juntar(l), 9, ['#ffffff']]];
     this.p = []; this.t = T_.map(([k, geo, n, c]) => { const im = new T.InstancedMesh(geo, m, n); im.frustumCulled = false; im.renderOrder = 2; im.receiveShadow = true; im.castShadow = k === 'tufo' || k === 'graveto'; for (let i = 0; i < n; i++) { im.setColorAt(i, cor.set(c[i % c.length])); this.p.push({ im, i, k, x: 1e6, z: 0, vx: 0, vz: 0, a: R() * 6, w: 0, t: 0, d: 0, e: k === 'tufo' ? .7 + R() * .9 : .7 + R() * .7, f: R() * 6 }); } this.g.add(im); return im; });
   }
-  atualizar(dt, b, K, tempo) {
-    const { rio, R, o } = this, s = Math.sin(b.yaw), c = Math.cos(b.yaw);
+  atualizar(dt, b, K, tempo, corpos = []) {
+    const { rio, R, o } = this, s = Math.sin(b.yaw), c = Math.cos(b.yaw), outros = corpos.filter(q => !q.eu && Math.abs(q.x - b.x) < 80 && Math.abs(q.z - b.z) < 80);
     for (const p of this.p) {
       p.t += dt; const [u, v] = rio.corrente(p.x, p.z), g = p.k === 'tufo' ? .5 : 1; p.vx += (u - p.vx) * Math.min(1, dt * 2.4 * g); p.vz += (v - p.vz) * Math.min(1, dt * 2.4 * g);
       const dx = p.x - b.x, dz = p.z - b.z, al = clamp(dx * s + dz * c, -K.L, K.L), ex = dx - s * al, ez = dz - c * al, d = Math.hypot(ex, ez), r = K.W + (p.k === 'tufo' ? 1.75 * p.e : p.k === 'graveto' ? .85 : .35); if (d < r) { const f = (r - d) / Math.max(d, .05); p.x += ex * f; p.z += ez * f; p.vx += ex / Math.max(d, .1) * .9; p.vz += ez / Math.max(d, .1) * .9; p.w += (R() - .5) * 2; }
+      for (const q of outros) { const dx = p.x - q.x, dz = p.z - q.z, m = q.L + q.W + 1.8; if (dx > m || dx < -m || dz > m || dz < -m) continue; const al = clamp(dx * q.s + dz * q.c, -q.L, q.L), ex = dx - q.s * al, ez = dz - q.c * al, d = Math.hypot(ex, ez) || .05, r = q.W + (p.k === 'tufo' ? 1.2 * p.e : .25); if (d < r) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); } }
       p.x += p.vx * dt; p.z += p.vz * dt; p.w += ((R() - .5) * .5 - p.w * .6) * dt; p.a += p.w * dt; const pr = rio.prof(p.x, p.z);
       if (p.t > p.d || Math.abs(p.x - b.x) > 74 || Math.abs(p.z - b.z) > 74 || pr < .05) { p.x = b.x + (R() - .5) * 144; p.z = b.z + (R() - .5) * 144; p.t = 0; p.d = p.k === 'tufo' ? 80 : 24 + R() * 40; p.vx = p.vz = 0; if (rio.prof(p.x, p.z) < (p.k === 'tufo' ? .9 : .25)) p.t = p.d; }
       const on = rio.esteira.altura(p.x, p.z), k = clamp(Math.min(p.t, p.d - p.t) * 1.5, 0, 1); o.position.set(p.x, rio.nivel + .05 + Math.sin(tempo * 1.3 + p.f) * .025 + on, p.z); o.rotation.set(Math.sin(tempo * 1.1 + p.f) * .06 + on * 1.2, p.a, Math.cos(tempo * .9 + p.f) * .06 - on * .8); o.scale.setScalar(p.e * k); o.updateMatrix(); p.im.setMatrixAt(p.i, o.matrix);
@@ -76,11 +77,33 @@ export class Boiando {
   }
 }
 
-// Baforadas: fogão das casas, escapamento e, mais tarde, motor cansado
+// Baforadas: fogão das casas, escapamento e, mais tarde, motor cansado. Cada uma é um torrão facetado que gira, cresce e se parte em pedaços que somem
+function torrao() { // três blocos tortos juntos; cada ponto sabe o centro do seu bloco, para eles se separarem no fim
+  const R = rng(417), P = [], M = [], C = [], a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3();
+  for (const [e, x, y, z] of [[.78, 0, 0, 0], [.5, .66, .3, .24], [.4, -.5, .34, -.42]]) {
+    const g = new T.IcosahedronGeometry(e, 0), p = g.attributes.position, torto = {}, ler = (v, i) => { const k = [0, 1, 2].map(j => p.array[i * 3 + j].toFixed(2)).join(), f = torto[k] ??= .72 + R() * .5; return v.fromBufferAttribute(p, i).multiplyScalar(f).add(new T.Vector3(x, y, z)); };
+    for (let i = 0; i < p.count; i += 3) { ler(a, i); ler(b, i + 1); ler(c, i + 2); const t = .5 + R() * .75; for (const v of [a, b, c]) { P.push(v.x, v.y, v.z); M.push(x, y, z); C.push(t, t, t); } } g.dispose();
+  }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('meio', new T.Float32BufferAttribute(M, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.computeVertexNormals(); return g;
+}
 export class Fumaca {
-  constructor(n = 90) { this.n = n; this.i = 0; this.p = Array.from({ length: n }, () => ({ t: 9, d: 1 })); this.o = new T.Object3D(); const g = new T.IcosahedronGeometry(1, 1); this.m = new T.InstancedMesh(g, new T.MeshLambertMaterial({ transparent: true, opacity: .42, depthWrite: false, emissive: '#3a3a36' }), n); this.m.frustumCulled = false; this.m.renderOrder = 4; for (let k = 0; k < n; k++) this.m.setColorAt(k, cor.set('#e9e6dd')); }
-  soltar(x, y, z, r = .3, c = '#e9e6dd', d = 2.6, vx = 0, vz = 0) { const k = this.i = (this.i + 1) % this.n; Object.assign(this.p[k], { x, y, z, r, t: 0, d, vx: vx + .35 + (Math.random() - .5) * .7, vz: vz + (Math.random() - .5) * .7 }); this.m.setColorAt(k, cor.set(c)); this.m.instanceColor.needsUpdate = true; }
-  atualizar(dt, vento) { this.p.forEach((p, k) => { p.t += dt; const u = p.t / p.d; if (u < 1) { p.x += (p.vx + vento[0] * .02) * dt; p.z += (p.vz + vento[1] * .02) * dt; p.y += (1.1 - u * .5) * dt; this.o.position.set(p.x, p.y, p.z); this.o.scale.setScalar(p.r * (1 + u * 2.6) * Math.min(1, (1 - u) * 2.2)); } else this.o.scale.setScalar(0); this.o.updateMatrix(); this.m.setMatrixAt(k, this.o.matrix); }); this.m.instanceMatrix.needsUpdate = true; }
+  constructor(n = 90) {
+    this.n = n; this.i = 0; this.p = Array.from({ length: n }, () => ({ t: 9, d: 1 })); this.o = new T.Object3D(); const g = torrao(); this.solta = new T.InstancedBufferAttribute(new Float32Array(n), 1); g.setAttribute('solta', this.solta);
+    const m = new T.MeshLambertMaterial({ transparent: true, opacity: .8, emissive: '#3d3a37', vertexColors: true });
+    m.onBeforeCompile = s => { s.vertexShader = 'attribute vec3 meio; attribute float solta;\n' + s.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = meio * (1. + solta * 1.1) + (position - meio) * (1. - solta);'); };
+    this.m = new T.InstancedMesh(g, m, n); this.m.frustumCulled = false; this.m.renderOrder = 4; this.o.scale.setScalar(0); this.o.updateMatrix(); for (let k = 0; k < n; k++) { this.m.setColorAt(k, cor.set('#e9e6dd')); this.m.setMatrixAt(k, this.o.matrix); }
+  }
+  soltar(x, y, z, r = .3, c = '#e9e6dd', d = 2.6, vx = 0, vz = 0) { const k = this.i = (this.i + 1) % this.n, q = Math.random; Object.assign(this.p[k], { x, y, z, r: r * (.85 + q() * .3), t: 0, d, vx: vx + .35 + (q() - .5) * .7, vz: vz + (q() - .5) * .7, a: q() * 6.3, b: q() * 6.3, w: (q() < .5 ? -1 : 1) * (.5 + q() * .9) }); this.m.setColorAt(k, cor.set(c)); this.m.instanceColor.needsUpdate = true; }
+  atualizar(dt, vento) {
+    const { o, solta } = this, V = Math.hypot(vento[0], vento[1]) * .02; let ha = false;
+    this.p.forEach((p, k) => {
+      if (p.t >= p.d) return; p.t += dt; const u = p.t / p.d;
+      if (u < 1) { ha = true; const v = V + Math.hypot(p.vx, p.vz) * .5; p.x += (p.vx + vento[0] * .02) * dt; p.z += (p.vz + vento[1] * .02) * dt; p.y += (1.1 - u * .5) * dt; p.a += p.w * (1 + v) * dt; p.b += p.w * .6 * (1 + v) * dt; // com vento ou barco correndo, gira mais e se desfaz antes
+        const i = Math.max(.15, .4 - v * .1), s = clamp((u - i) / (1 - i), 0, 1); solta.array[k] = s * s * (3 - 2 * s); o.position.set(p.x, p.y, p.z); o.rotation.set(p.b, p.a, 0); o.scale.setScalar(p.r * (1 + u * 1.7) * Math.min(1, .35 + u * 9)); } else o.scale.setScalar(0);
+      o.updateMatrix(); this.m.setMatrixAt(k, o.matrix);
+    });
+    this.m.visible = ha; if (ha) { this.m.instanceMatrix.needsUpdate = true; solta.needsUpdate = true; }
+  }
 }
 
 // Óleo na água: manchas furta-cor que descem com a corrente e somem aos poucos

@@ -1,6 +1,7 @@
 // O som do jogo, feito na hora; só o peixe caindo na água é gravação (js/amostras.js). Água, mata, bichos, chuva, motor, madeira e corda.
 import { Musica } from './musica.js';
 import { AMOSTRAS } from './amostras.js';
+import { Radio } from './radio.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ale = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
 
 export class Som {
@@ -16,7 +17,7 @@ export class Som {
     const poc = (n, f, q) => buf(1, d => { for (let k = 0; k < n; k++) { const a = .75 + Math.random() * .35, i0 = Math.round((k + (Math.random() - .5) * .06) / n * S); let l = 0; for (let j = 0; j < S / n * 2.2; j++) { const t = j / S; l += ((Math.random() * 2 - 1) - l) * .35; d[(i0 + j + S) % S] += a * (Math.sin(6.283 * f * t * (1 - t * 2)) * Math.exp(-t * q) + l * .7 * Math.exp(-t * q * 1.7)); } } });
     this.poc = { grave: [poc(9, 72, 30), 9], leve: [poc(32, 150, 75), 32], agudo: [poc(56, 230, 130), 56] }; this.mf = A.createBiquadFilter(); this.mf.type = 'lowpass'; this.mf.Q.value = 1.1; this.mg = A.createGain(); this.mg.gain.value = 0; this.mf.connect(this.mg).connect(this.geral); this.mt = '';
     this.am = {}; for (const k in AMOSTRAS) { this.am[k] = []; for (const b of AMOSTRAS[k]) A.decodeAudioData(Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer).then(d => this.am[k].push(d), () => {}); }
-    this.musica = new Musica(A, this.geral, this.eco); this.t = 0; this.av = 1.5; this.ma = 0; this.sp = 3; this.gr = .5; this.ra = 2; this.vi = 4; this.go = 0; this.gu = 25; this.vol = .8; this.ouv = { x: 0, z: 0, a: 0 };
+    this.musica = new Musica(A, this.geral, this.eco); this.radio = new Radio(A, this.geral, this.eco, this.branco); this.t = 0; this.av = 1.5; this.ma = 0; this.sp = 3; this.gr = .5; this.ra = 2; this.vi = 4; this.go = 0; this.gu = 25; this.vol = .8; this.ouv = { x: 0, z: 0, a: 0 };
   }
   // saída no lugar certo: perto ou longe, esquerda ou direita, com eco da mata
   em(x, z, vol = 1, eco = .5) { const { A, ouv } = this, dx = x - ouv.x, dz = z - ouv.z, d = Math.hypot(dx, dz), g = A.createGain(), p = A.createStereoPanner(), e = A.createGain(), f = A.createBiquadFilter(); g.gain.value = vol / (1 + (d / 24) ** 2 * .8); p.pan.value = cl(-(dx * Math.cos(ouv.a) - dz * Math.sin(ouv.a)) / (d + 9), -.9, .9); f.type = 'lowpass'; f.frequency.value = 9000 / (1 + d / 55); e.gain.value = eco; f.connect(g).connect(p).connect(this.geral); p.connect(e).connect(this.eco); return f; }
@@ -66,6 +67,9 @@ export class Som {
       case 'pa': { const s = E(.5, .2), f = ale(.85, 1.15); p(s, t, .34, .22, 640 * f, 300, .5, 'lowpass', .12); for (let i = 0; i < 4; i++) this.bolha(s, t + .02 + ale(.22), ale(240, 620) * f, ale(.05, .11), .2); break; } // a pá parada, com a água passando por ela
       case 'vara': { // mergulha, toca o fundo de lama sem estalo e solta umas bolhas
         const s = E(ale(.85, 1.1), .15); this.bolha(s, t, ale(240, 330), .12, .28); p(s, t + .1, .34, .5, 190, 95, .5, 'lowpass', .3); this.bolha(s, t + .13, ale(85, 105), .2, .4, .85); for (let i = 0; i < 6; i++) this.bolha(s, t + .32 + i * ale(.05, .09), ale(260, 640), ale(.05, .09), .11); break; }
+      case 'areia': { const s = E(.7, .25), d = .5 + cl(v, 0, 1) * .5; p(s, t, d, .7, 520, 160, .6, 'lowpass', .1); p(s, t + .05, d * .8, .22, 2100, 900, .8, 'bandpass', .2); for (let i = 0; i < 4; i++) this.bolha(s, t + .2 + ale(d), ale(120, 340), ale(.06, .14), .16, .9); break; } // o casco deita na areia ou no barro
+      case 'raspa': { const s = E(.5, .2); for (let i = 0; i < 5; i++) p(s, t + i * .07 + ale(.02), .05, .5, ale(700, 1300), 300, 1.6, 'bandpass', .08); break; } // hélice batendo no fundo
+      case 'motorSobe': { const s = E(.5, .2); this.range(s, t, 55, .3, .5, 6); n(s, t + .34, [210, 120], .06, .35, { at: .003 }); for (let i = 0; i < 4; i++) this.bolha(s, t + .1 + ale(.4), ale(500, 1100), .05, .14); break; }
       case 'pancada': { const s = E(1, .5); n(s, t, [130, 40], .25, cl(v, .15, .5), { at: .004 }); p(s, t, .12, .5, 480, 200, 2, 'bandpass', .05); this.range(s, t + .12, 60, .4, .25); break; }
       case 'laco': p(E(1, .2), t, .5, .5, 500, 1900, 1.4, 'bandpass', .4); break;
       case 'corda': this.range(E(1.1, .15), t, ale(75, 130), ale(.35, .9), .8, 9); break;
@@ -90,7 +94,7 @@ export class Som {
     const raj = .6 + .4 * Math.sin(r * .53) * Math.sin(r * .21 + 1); m(c.folhasE.g, (.003 + e.vento * .055 * raj) * (.35 + perto)); m(c.folhasD.g, (.003 + e.vento * .05 * (1.2 - raj * .6)) * (.35 + perto)); m(c.vento.g, e.vento * e.vento * .85 * raj); m(c.vento.f, 200 + 160 * raj);
     m(c.chuva.g, e.chuva * .15, .5); m(c.chuva2.g, e.chuva ** 1.4 * .24, .5); const cig = seco * perto * (1 - e.vento * .6); m(c.cigE.g, cig * .085 * Math.max(0, Math.sin(r * .11)) * (.75 + .25 * Math.sin(r * 46)), .02); m(c.cigD.g, cig * .06 * Math.max(0, Math.sin(r * .083 + 2)) * (.7 + .3 * Math.sin(r * 31)), .02);
     const [hz, gas, vol, tipo] = e.motor; if (tipo !== this.mt && vol) { this.mn?.stop(); const [b, n] = this.poc[tipo]; this.mn = A.createBufferSource(); this.mn.buffer = b; this.mn.loop = true; this.mn.connect(this.mf); this.mn.start(); this.mn.pr = n; this.mt = tipo; } if (this.mn && vol) { m(this.mn.playbackRate, hz / this.mn.pr * (1 + Math.sin(r * 7.3) * .012 + (e.falha || 0) * (Math.sin(r * 23) * .12 + Math.sin(r * 9.1) * .1)), .09); m(this.mf.frequency, (tipo === 'grave' ? 420 : 620) + gas * (tipo === 'agudo' ? 1500 : 900), .1); } m(this.mg.gain, vol * (.1 + gas * .13), .12);
-    this.musica.passo(dt, { vol: e.musica ?? .6, ligada: !e.mudo && (e.musica ?? .6) > 0, chuva: e.chuva, vila: !!e.vila, noite: e.noite || 0, cheia: !!e.cheia, festa: !!e.festa });
+    this.musica.passo(dt, { vol: e.musica ?? .6, ligada: !e.mudo && (e.musica ?? .6) > 0, chuva: e.chuva, vila: !!e.vila, noite: e.noite || 0, cheia: !!e.cheia, festa: !!e.festa, momento: e.momento, cala: !!e.cala, cede: !!e.cede }); if (A.state === 'running') this.radio.passo(dt, e.mudo ? [] : e.radios || [], ouv);
     if (e.mudo) return; const ao = (d0, d1, v = 1, lado) => { const a = lado ?? ale(6.28), d = ale(d0, d1); return [ouv.x + Math.sin(a) * d, ouv.z + Math.cos(a) * d, v]; };
     if ((this.av -= dt) < 0) { this.av = ale(1.2, 4.5) / (e.hora > 5 && e.hora < 7.6 ? 1.9 : e.hora > 11 && e.hora < 15 ? .7 : 1) / (.35 + perto * .8) / (.25 + seco * .75); if (seco > .15 && ale() > (e.noite || 0) * .94) { const q = ale(); this.soar(q < .2 ? 'bemtevi' : q < .36 ? 'cricrio' : q < .46 ? 'inhambu' : q < .55 ? 'tucano' : q < .7 ? 'japiim' : 'pipira', ...ao(18, 60)); } }
     if (e.noite > .6 && (this.co = (this.co ?? 6) - dt) < 0) { this.co = ale(9, 26); if (seco > .4) this.soar(ale() < .45 ? 'coruja' : 'bacurau', ...ao(28, 70)); } // vozes da noite

@@ -13,13 +13,14 @@ The fish splash (`codigo/js/amostras.js`, also inside `jogar.html`) uses four re
 | Water splash 6 | https://freesound.org/s/164595/ |
 
 Every other sound is synthesized by the game, and the music is original, written as notes in
-`codigo/js/musica.js`.
+`codigo/js/musica.js` and `codigo/js/radio.js`.
 
 ## Fonts
 
-Josefin Sans and Rubik, both under the SIL Open Font License 1.1, are loaded from Google Fonts
-when there is a connection. Their files are not in this repository. Offline, the game uses the
-system font.
+Josefin Sans (© 2010 The Josefin Sans Project Authors) and Rubik (© 2015 The Rubik Project
+Authors), both under the SIL Open Font License 1.1, are loaded from Google Fonts
+when `jogar.html` has a connection. Offline, that file uses the system font. The installable
+version on the public link carries its own copies, in `codigo/site/fontes/`, next to each licence.
 
 ## three.js
 
