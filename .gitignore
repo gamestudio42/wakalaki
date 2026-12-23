@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+Thumbs.db
+.claude/
+
+# Only on the author's computer: start page, design notes, drafting tools and the zipped copy of marca/logo.
+/COMECE AQUI.html
+/documentos/
+/codigo/ferramentas/
+/marca/kit-wakalaki.zip

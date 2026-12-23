@@ -1,0 +1,11 @@
+{
+  "title": "WAKALAKI",
+  "tagline": {
+    "en": "Carry people and cargo along an Amazon river that never stays the same.",
+    "pt": "Leve gente e carga por um rio amazônico que nunca é o mesmo. A vida é o rio."
+  },
+  "cover": "docs/screenshots/cover.jpg",
+  "genre": "simulation",
+  "tech": ["JavaScript", "Three.js", "Web Audio"],
+  "order": 9
+}

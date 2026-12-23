@@ -1,0 +1,8 @@
+WAKALAKI: arquivos da marca
+svg: vetor, aumenta sem perder qualidade. png: 2000 px de largura, com fundo transparente nos logos.
+logo-escuro: fundo escuro (principal) | logo-vermelho: fundo vermelho | logo-claro: fundo claro
+logo-mono: uma cor | logo-linha: nome sem as penas, fundo escuro | selo, icone, adesivo: perfil e aplicativo
+motivo-1 banzeiro, 2 rebojo, 3 escama, 4 trançado, 5 pena, 6 rastro
+Cores: Tinta #1F130B, Palha #FBF1D8, Vermelho #C5301F, Amarelo #F0B62E, Azul #17559C
+Letras: Josefin Sans (títulos) e Rubik (texto), no Google Fonts.
+Os grafismos são desenho próprio do jogo. Não os chame de Kaxarari nem de arte de outro povo.

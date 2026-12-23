@@ -1,0 +1,122 @@
+<p align="center">
+  <img src="marca/logo/svg/icone.svg" width="88" alt="WAKALAKI">
+</p>
+
+<h1 align="center">WAKALAKI</h1>
+
+<p align="center"><strong>A vida é o rio. Carry people and cargo along an Amazon river that never stays the same.</strong></p>
+
+<p align="center">
+  <a href="https://gamestudio42.github.io/wakalaki/"><img src="https://img.shields.io/badge/Play-c5301f?style=for-the-badge&labelColor=1f130b&color=c5301f" alt="Play WAKALAKI"></a>
+  <a href="https://github.com/gamestudio42/wakalaki/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/gamestudio42/wakalaki/ci.yml?branch=main&style=for-the-badge&labelColor=1f130b&label=CI" alt="CI status"></a>
+  <a href="https://github.com/gamestudio42"><img src="https://img.shields.io/badge/Game_Studio_42-1f130b?style=for-the-badge&labelColor=1f130b&color=17559c" alt="Game Studio 42"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPL--3.0--or--later-f0b62e?style=for-the-badge&labelColor=1f130b" alt="License: AGPL-3.0-or-later"></a>
+</p>
+
+<p align="center">
+  You start with a small paddle canoe and R$ 60. Take passengers, parcels and cargo between
+  riverside villages, read the current and the sandbanks, buy bigger boats, build your own
+  landing and watch the villages grow with what you bring. Low-poly 3D, inspired by the
+  Madeira river. In Portuguese. Nothing to install.
+</p>
+
+<p align="center">
+  <a href="https://gamestudio42.github.io/wakalaki/"><img src="docs/screenshots/cover.jpg" alt="The WAKALAKI title: a paddler on a blue river between dark trees, under a red sky" width="800"></a>
+</p>
+
+> **Prototype 24.** The campaign and the free ride are both open, on 4 km of river with seven
+> places. Prices and balance are still being tested.
+
+## Manual
+
+- **[Manual do jogo](docs/manual.pt-BR.md)** (Portuguese): the river, the boats, trade, repairs, the base and all the keys.
+- **[Manual da marca](marca/manual-wakalaki.pdf)** (Portuguese, PDF): logo, colours, type and patterns.
+
+## See the work
+
+<table>
+<tr>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/village.jpg" alt="Boa Espera: stilt houses, the landing and the list of people waiting for a boat" width="460"><br>
+Tie up at a village and see who is waiting for a boat.
+</td>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/river.jpg" alt="The speedboat between sandy banks in the dry season" width="460"><br>
+In the dry season the sandbanks show and the channel narrows.
+</td>
+</tr>
+<tr>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/flood.jpg" alt="The batelão going up the river in the flood season, water into the forest" width="460"><br>
+In the flood the river enters the forest and shortcuts open.
+</td>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/night.jpg" alt="A line boat at night by lantern light, a lit landing ahead" width="460"><br>
+Night falls, the lanterns light up and the moon changes phase.
+</td>
+</tr>
+<tr>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/repair.jpg" alt="Scraping old caulking out of the seams of a wooden hull" width="460"><br>
+Repair the hull and the engine with your own hands.
+</td>
+<td align="center" width="50%" valign="top">
+<img src="docs/screenshots/almanac.jpg" alt="The river almanac: a wheel of ten feathers with the seasons and the festivals" width="460"><br>
+The river almanac: seasons, festivals, market day and the moon.
+</td>
+</tr>
+</table>
+
+## Why WAKALAKI
+
+- **The river is the protagonist.** Current, depth, sandbanks, rocks and drifting logs. The
+  level rises and falls with the season, and the same trip is never quite the same.
+- **Boats with a temper.** Seven of them, from a 4.7 m paddle canoe to a 34 m push barge.
+- **Villages that grow.** What you deliver becomes a school, a health post, new houses.
+- **Everything moves.** Herons, macaws, dolphins, caimans, children, smoke and lanterns. No
+  animal is hunted and none attacks you.
+- **No game over.** You make mistakes and carry on.
+
+## Play
+
+Open **[gamestudio42.github.io/wakalaki](https://gamestudio42.github.io/wakalaki/)**, or download
+[jogar.html](jogar.html) and double-click it: the whole game is in that file and works offline.
+
+| Action | How |
+| --- | --- |
+| Steer | `W` `A` `S` `D` or the arrows |
+| Paddle left, right | `Q`, `E`: press, then release to pull; `Shift` paddles backwards |
+| Tie up, cast off | `Space`, near a landing |
+| Lasso a drifting log | `G` |
+| Eat the packed meal | `F` |
+| Call a tow (campaign) | `R` |
+| Change boat (free ride) | `B` |
+| Almanac, menu | `L`, `H` |
+| Camera | Drag to turn, wheel to zoom, `C` to fix |
+| Sound | `M` |
+
+On a touch screen the same actions are on-screen buttons.
+
+## Develop
+
+Requires Node.js 22+.
+
+```sh
+cd codigo
+npm install
+npm run montar   # writes ../jogar.html
+```
+
+`jogar.html` is generated from `codigo/index.html`, `codigo/js/` and three.js: edit the source, never
+the file. [codigo/LEIA-ME.md](codigo/LEIA-ME.md) (Portuguese) says what each file does. Every push to
+`main` rebuilds the game for GitHub Pages, and CI checks that `jogar.html` matches the source. The
+version notes are in [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+The code is `AGPL-3.0-or-later` ([LICENSE](LICENSE)). The logo and the brand are the author's art.
+See [LICENSING.md](LICENSING.md) for each folder and [THIRD-PARTY.md](THIRD-PARTY.md) for three.js,
+the sound recordings and the fonts.
+
+The patterns were drawn for this game. They are not a copy of the graphic art of any Indigenous
+people and must not be presented as such. The villages and the people in the game are fictional.
